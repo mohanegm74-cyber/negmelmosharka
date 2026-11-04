@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Architecture rules
+- Logins are username-based: usernames map to synthetic emails via `usernameToEmail` in src/lib/domain.ts; public signup is disabled and accounts are created only by admin server functions (src/lib/admin.functions.ts) — why: schools get admin-controlled credentials.
+- Roles live in `user_roles` (admin/school); RLS restricts schools to their own row via `my_school_id()` — why: no school may see another school's data.
+- School checklist answers are stored in `schools.data` jsonb keyed by tab keys from `TABS`; completion % is computed by `computeStats` — why: one source of truth for progress on both sides.
