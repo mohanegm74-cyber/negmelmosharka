@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/admin/visits/$visitId")({
-  validateSearch: (s: Record<string, unknown>) => ({ school: typeof s.school === "string" ? s.school : undefined }),
+  validateSearch: (s: Record<string, unknown>) => ({ school: typeof s["school"] === "string" ? s["school"] : undefined }),
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(schoolsQuery);
     if (params.visitId === "new") return { visit: null };
@@ -49,12 +49,12 @@ function VisitForm() {
   }
 
   async function save() {
-    if (!f.school_id) return toast.error("اختر المدرسة");
+    if (!f.school_id) { toast.error("اختر المدرسة"); return; }
     const payload = { ...f, next_followup: f.next_followup || null, created_by_name: "الإدارة", updated_at: new Date().toISOString() };
     const res = visit
       ? await supabase.from("visits").update(payload).eq("id", visit.id).select("id").single()
       : await supabase.from("visits").insert(payload).select("id").single();
-    if (res.error) return toast.error(res.error.message);
+    if (res.error) { toast.error(res.error.message); return; }
     if (!visit) await logActivity(f.school_id, `سُجلت زيارة ميدانية بتاريخ ${f.visit_date}`, "الإدارة");
     toast.success("تم حفظ الزيارة");
     qc.invalidateQueries({ queryKey: ["visits"] });

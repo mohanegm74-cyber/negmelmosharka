@@ -46,7 +46,7 @@ export function Attachments({ schoolId, tabKey, canEdit = true }: { schoolId: st
   async function remove(name: string) {
     if (!confirm("حذف هذا الملف؟")) return;
     const { error } = await supabase.storage.from("attachments").remove([`${prefix}/${name}`]);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: key });
   }
 

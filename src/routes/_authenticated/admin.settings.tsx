@@ -29,7 +29,7 @@ function Settings() {
   }
   async function savePw(e: React.FormEvent) {
     e.preventDefault();
-    if (pw !== pw2) return toast.error("كلمتا المرور غير متطابقتين");
+    if (pw !== pw2) { toast.error("كلمتا المرور غير متطابقتين"); return; }
     try {
       await updateAdminCredentials({ data: { password: pw } });
       toast.success("تم تغيير كلمة المرور");

@@ -12,6 +12,6 @@ export function exportExcel(rows: Record<string, unknown>[], filename: string, s
 export async function readExcel(file: File): Promise<Record<string, unknown>[]> {
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf);
-  const ws = wb.Sheets[wb.SheetNames[0]];
+  const ws = wb.Sheets[wb.SheetNames[0]!]!;
   return XLSX.utils.sheet_to_json(ws, { defval: "" });
 }

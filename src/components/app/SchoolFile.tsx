@@ -28,7 +28,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
   }, [server]);
 
   useEffect(() => {
-    if (!dirty.current) return;
+    if (!dirty.current) return undefined;
     setStatus("saving");
     const t = setTimeout(async () => {
       const patch: Record<string, unknown> = { data: school.data, progress: stats.completion, updated_by_name: byName };
@@ -65,7 +65,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
 
   async function submit() {
     const { error } = await supabase.from("schools").update({ submitted_at: new Date().toISOString(), updated_by_name: byName }).eq("id", schoolId);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await logActivity(schoolId, `أرسلت المدرسة تحديثًا للإدارة (نسبة الاستكمال ${stats.completion}%)`, byName);
     toast.success("تم إرسال البيانات للإدارة");
     qc.invalidateQueries({ queryKey: schoolQuery(schoolId).queryKey });
@@ -134,7 +134,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
               <div key={t.key} className="space-y-5">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-bold">{t.title}</h3>
-                  <span className="text-sm text-muted-foreground">{stats.perTab[t.key].yes} موجود من {t.items.length}</span>
+                  <span className="text-sm text-muted-foreground">{stats.perTab[t.key]?.yes ?? 0} موجود من {t.items.length}</span>
                 </div>
                 <ul className="divide-y rounded-lg border">
                   {t.items.map((item, i) => {
@@ -176,7 +176,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
                   return (
                     <div key={t.key} className="grid grid-cols-[1fr_160px] items-center gap-3 text-sm">
                       <span>{t.title}</span>
-                      <ProgressBar value={Math.round((st.yes / st.total) * 100)} />
+                      <ProgressBar value={st ? Math.round((st.yes / st.total) * 100) : 0} />
                     </div>
                   );
                 })}

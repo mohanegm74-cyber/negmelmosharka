@@ -13,7 +13,7 @@ describe("domain rules", () => {
   });
   it("all fields filled and every item answered = 100%", () => {
     const s: Record<string, unknown> = Object.fromEntries(BASIC_FIELDS.map((f) => [f.key, "x"]));
-    s.data = { plan: { items: { 0: "no" } } };
+    s["data"] = { plan: { items: { 0: "no" } } };
     expect(computeStats(s).completion).toBeLessThan(100);
     expect(computeStats(s).answered).toBe(1);
     expect(TOTAL_ITEMS).toBeGreaterThan(0);

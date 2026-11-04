@@ -32,7 +32,7 @@ function SchoolsPage() {
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["schools"] });
 
-  async function create(list: Record<string, string>[]) {
+  async function create(list: Record<string, string | undefined>[]) {
     setBusy(true);
     try {
       const { results } = await createSchools({ data: { schools: list as never } });
@@ -52,8 +52,8 @@ function SchoolsPage() {
     if (!f) return;
     const rows = await readExcel(f);
     const inv = Object.fromEntries(Object.entries(COLS).map(([k, v]) => [v, k]));
-    const list = rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [inv[k.trim()] ?? k, String(v).trim()]))).filter((r) => r.name);
-    if (!list.length) return toast.error("لم يتم العثور على عمود 'اسم المدرسة' في الملف");
+    const list = rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [inv[k.trim()] ?? k, String(v).trim()]))).filter((r) => r["name"]);
+    if (!list.length) { toast.error("لم يتم العثور على عمود 'اسم المدرسة' في الملف"); return; }
     await create(list);
     if (fileRef.current) fileRef.current.value = "";
   }
@@ -161,20 +161,20 @@ function PwForm({ onAuto, onManual }: { onAuto: () => void; onManual: (p: string
   );
 }
 
-function AddDialog({ open, onOpenChange, onSubmit, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onSubmit: (s: Record<string, string>) => void; busy: boolean }) {
-  const [f, setF] = useState<Record<string, string>>({});
+function AddDialog({ open, onOpenChange, onSubmit, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onSubmit: (s: Record<string, string | undefined>) => void; busy: boolean }) {
+  const [f, setF] = useState<Record<string, string | undefined>>({});
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent dir="rtl">
         <DialogHeader><DialogTitle>إضافة مدرسة</DialogTitle></DialogHeader>
         <form className="grid gap-3" onSubmit={(e) => { e.preventDefault(); onSubmit(f); setF({}); }}>
-          <div className="space-y-1"><Label>اسم المدرسة *</Label><Input required value={f.name ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
-          <div className="space-y-1"><Label>كود المدرسة (يصبح اسم المستخدم – أحرف إنجليزية/أرقام، اتركه فارغًا للتوليد)</Label><Input dir="ltr" value={f.code ?? ""} onChange={(e) => setF({ ...f, code: e.target.value })} /></div>
+          <div className="space-y-1"><Label>اسم المدرسة *</Label><Input required value={f["name"] ?? ""} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+          <div className="space-y-1"><Label>كود المدرسة (يصبح اسم المستخدم – أحرف إنجليزية/أرقام، اتركه فارغًا للتوليد)</Label><Input dir="ltr" value={f["code"] ?? ""} onChange={(e) => setF({ ...f, code: e.target.value })} /></div>
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1"><Label>المرحلة</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={f.stage ?? ""} onChange={(e) => setF({ ...f, stage: e.target.value })}><option value="">—</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select></div>
-            <div className="space-y-1"><Label>النوع</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={f.school_type ?? ""} onChange={(e) => setF({ ...f, school_type: e.target.value })}><option value="">—</option>{SCHOOL_TYPES.map((s) => <option key={s}>{s}</option>)}</select></div>
+            <div className="space-y-1"><Label>المرحلة</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={f["stage"] ?? ""} onChange={(e) => setF({ ...f, stage: e.target.value })}><option value="">—</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select></div>
+            <div className="space-y-1"><Label>النوع</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={f["school_type"] ?? ""} onChange={(e) => setF({ ...f, school_type: e.target.value })}><option value="">—</option>{SCHOOL_TYPES.map((s) => <option key={s}>{s}</option>)}</select></div>
           </div>
-          <div className="space-y-1"><Label>مدير المدرسة</Label><Input value={f.principal_name ?? ""} onChange={(e) => setF({ ...f, principal_name: e.target.value })} /></div>
+          <div className="space-y-1"><Label>مدير المدرسة</Label><Input value={f["principal_name"] ?? ""} onChange={(e) => setF({ ...f, principal_name: e.target.value })} /></div>
           <Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} إضافة وتوليد الحساب</Button>
         </form>
       </DialogContent>

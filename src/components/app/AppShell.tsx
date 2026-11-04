@@ -27,7 +27,7 @@ export function AppShell({ nav, title, subtitle, children }: { nav: NavItem[]; t
             key={n.to}
             to={n.to}
             onClick={() => setOpen(false)}
-            activeOptions={{ exact: n.exact }}
+            activeOptions={{ exact: !!n.exact }}
             className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm text-sidebar-foreground/85 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[status=active]:bg-sidebar-primary data-[status=active]:font-semibold data-[status=active]:text-sidebar-primary-foreground"
           >
             <n.icon className="h-4 w-4" />

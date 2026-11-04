@@ -28,10 +28,10 @@ function AnnouncementsPage() {
 
   async function save(e: React.FormEvent) {
     e.preventDefault();
-    if (!f.target_all && f.target_school_ids.length === 0) return toast.error("اختر مدرسة واحدة على الأقل");
+    if (!f.target_all && f.target_school_ids.length === 0) { toast.error("اختر مدرسة واحدة على الأقل"); return; }
     const { id, ...payload } = f;
     const res = id ? await supabase.from("announcements").update({ ...payload, updated_at: new Date().toISOString() }).eq("id", id) : await supabase.from("announcements").insert(payload);
-    if (res.error) return toast.error(res.error.message);
+    if (res.error) { toast.error(res.error.message); return; }
     toast.success(id ? "تم تعديل الإعلان" : "تم إرسال الإعلان");
     setF(empty);
     refresh();
@@ -43,9 +43,9 @@ function AnnouncementsPage() {
   }
   async function alertIncomplete() {
     const ids = schools.filter((s) => s.progress < 100).map((s) => s.id);
-    if (!ids.length) return toast.info("كل المدارس استكملت بياناتها");
+    if (!ids.length) { toast.info("كل المدارس استكملت بياناتها"); return; }
     const { error } = await supabase.from("announcements").insert({ title: "تنبيه: بيانات ناقصة", body: "برجاء استكمال جميع تبويبات ملف المشاركة المجتمعية ورفع المستندات المطلوبة في أقرب وقت.", kind: "alert", target_all: false, target_school_ids: ids });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success(`تم إرسال التنبيه إلى ${ids.length} مدرسة`);
     refresh();
   }

@@ -62,7 +62,7 @@ export const createSchools = createServerFn({ method: "POST" })
         user_metadata: { display_name: name, username },
       });
       if (error || !u.user) {
-        results.push({ name, username, password: "", ok: false, error: error?.message?.includes("already") ? "اسم المستخدم مستخدم بالفعل" : error?.message });
+        results.push({ name, username, password: "", ok: false, error: error?.message?.includes("already") ? "اسم المستخدم مستخدم بالفعل" : (error?.message ?? "خطأ غير معروف") });
         continue;
       }
       const { error: e2 } = await sb.from("schools").insert({
@@ -90,7 +90,7 @@ export const createSchools = createServerFn({ method: "POST" })
 
 export const setSchoolPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: { schoolId: string; password?: string }) => {
+  .inputValidator((d: { schoolId: string; password?: string | undefined }) => {
     if (d.password && d.password.length < 6) throw new Error("كلمة المرور 6 أحرف على الأقل");
     return d;
   })

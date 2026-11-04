@@ -20,7 +20,7 @@ function VisitsPage() {
   return (
     <div className="space-y-4">
       <div className="flex gap-2">
-        <Button asChild><Link to="/admin/visits/$visitId" params={{ visitId: "new" }}><Plus className="h-4 w-4" /> زيارة جديدة</Link></Button>
+        <Button asChild><Link to="/admin/visits/$visitId" params={{ visitId: "new" }} search={{ school: undefined }}><Plus className="h-4 w-4" /> زيارة جديدة</Link></Button>
         <Button variant="outline" onClick={() => visits.length && exportExcel(rows(), "تقرير-الزيارات")}><Download className="h-4 w-4" /> تصدير Excel</Button>
       </div>
       <div className="overflow-x-auto rounded-xl border bg-card">
@@ -34,7 +34,7 @@ function VisitsPage() {
                 <td className="p-3 font-semibold">{v.schools?.name}</td>
                 <td className="p-3">{v.officer_name || "—"}</td>
                 <td className="p-3">{fmtDate(v.next_followup)}</td>
-                <td className="p-3"><Link to="/admin/visits/$visitId" params={{ visitId: v.id }} className="text-primary hover:underline">فتح / تعديل</Link></td>
+                <td className="p-3"><Link to="/admin/visits/$visitId" params={{ visitId: v.id }} search={{ school: undefined }} className="text-primary hover:underline">فتح / تعديل</Link></td>
               </tr>
             ))}
           </tbody>

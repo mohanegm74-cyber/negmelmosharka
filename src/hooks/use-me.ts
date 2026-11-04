@@ -23,8 +23,8 @@ export async function fetchMe(): Promise<Me | null> {
   const meta = user.user_metadata ?? {};
   return {
     userId: user.id,
-    username: meta.username ?? user.email?.split("@")[0] ?? "",
-    displayName: meta.display_name ?? meta.username ?? "",
+    username: meta["username"] ?? user.email?.split("@")[0] ?? "",
+    displayName: meta["display_name"] ?? meta["username"] ?? "",
     role,
     schoolId,
   };

@@ -26,7 +26,7 @@ function AdminSchool() {
   async function add() {
     if (!text.trim()) return;
     const { error } = await supabase.from("feedback").insert({ school_id: id, body: text.trim(), created_by_name: "الإدارة" });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await logActivity(id, "أرسلت الإدارة ملاحظة/توصية جديدة", "الإدارة");
     setText("");
     toast.success("تم إرسال الملاحظة للمدرسة");

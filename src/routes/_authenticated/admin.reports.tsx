@@ -38,7 +38,7 @@ function Reports() {
     if (type === "complete") return enriched.filter((e) => e.st.completion === 100).map(schoolRow);
     if (type === "incomplete") return enriched.filter((e) => e.st.completion < 100).map(schoolRow);
     if (type === "progress") return [...enriched].sort((a, b) => b.st.completion - a.st.completion).map(({ s, st }) => ({
-      "المدرسة": s.name, "نسبة الاستكمال": `${st.completion}%`, ...Object.fromEntries(TABS.map((t) => [t.title, `${st.perTab[t.key].yes}/${st.perTab[t.key].total}`])), "التقييم": evaluationLabel(st.evaluation),
+      "المدرسة": s.name, "نسبة الاستكمال": `${st.completion}%`, ...Object.fromEntries(TABS.map((t) => [t.title, `${st.perTab[t.key]?.yes ?? 0}/${st.perTab[t.key]?.total ?? 0}`])), "التقييم": evaluationLabel(st.evaluation),
     }));
     if (type === "visits") return visits.map((v) => {
       const it = (v.items ?? {}) as Record<string, string>;
@@ -84,7 +84,7 @@ function Reports() {
         {rows.length === 0 ? <p className="py-8 text-center text-muted-foreground">لا توجد بيانات لهذا التقرير</p> : (
           <div className="overflow-x-auto">
             <table className="w-full border-collapse text-xs">
-              <thead><tr>{Object.keys(rows[0]).map((k) => <th key={k} className="border bg-muted p-2 text-right">{k}</th>)}</tr></thead>
+              <thead><tr>{Object.keys(rows[0]!).map((k) => <th key={k} className="border bg-muted p-2 text-right">{k}</th>)}</tr></thead>
               <tbody>{rows.map((r, i) => <tr key={i}>{Object.values(r).map((v, j) => <td key={j} className="border p-2">{v}</td>)}</tr>)}</tbody>
             </table>
           </div>
