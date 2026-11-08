@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { Plus, FileSpreadsheet, Download, KeyRound, Trash2, Power, Loader2, Printer } from "lucide-react";
+import { Plus, ListPlus, Search, FileSpreadsheet, Download, KeyRound, Trash2, Power, Loader2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { schoolsQuery, logActivity } from "@/lib/queries";
 import { createSchools, deleteSchool, setSchoolActive, setSchoolPassword } from "@/lib/admin.functions";
@@ -29,6 +29,14 @@ function SchoolsPage() {
   const [creds, setCreds] = useState<Cred[] | null>(null);
   const [busy, setBusy] = useState(false);
   const [pwFor, setPwFor] = useState<{ id: string; name: string } | null>(null);
+  const [bulkOpen, setBulkOpen] = useState(false);
+  const [q, setQ] = useState("");
+  const [fStage, setFStage] = useState("");
+  const [fType, setFType] = useState("");
+  const qq = q.trim().toLowerCase();
+  const filtered = schools.filter((s) =>
+    (!fStage || s.stage === fStage) && (!fType || s.school_type === fType) &&
+    (!qq || s.name.toLowerCase().includes(qq) || s.username.toLowerCase().includes(qq) || s.code.toLowerCase().includes(qq)));
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["schools"] });
 
@@ -89,10 +97,21 @@ function SchoolsPage() {
       <div className="flex flex-wrap gap-2 no-print">
         <Button onClick={() => setAddOpen(true)}><Plus className="h-4 w-4" /> إضافة مدرسة</Button>
         <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" className="hidden" onChange={(e) => importExcel(e.target.files?.[0])} />
+        <Button variant="secondary" onClick={() => setBulkOpen(true)}><ListPlus className="h-4 w-4" /> إضافة دفعة واحدة</Button>
         <Button variant="secondary" onClick={() => fileRef.current?.click()} disabled={busy}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileSpreadsheet className="h-4 w-4" />} استيراد من Excel</Button>
         <Button variant="outline" onClick={() => exportExcel([Object.fromEntries(Object.values(COLS).map((v) => [v, ""]))], "نموذج-استيراد-المدارس")}><Download className="h-4 w-4" /> تحميل نموذج Excel</Button>
         <Button variant="outline" onClick={() => schools.length && exportExcel(accountsRows(), "حسابات-المدارس")}><Download className="h-4 w-4" /> تصدير الحسابات</Button>
         <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة</Button>
+      </div>
+
+      <div className="flex flex-wrap gap-2 no-print">
+        <div className="relative min-w-56 flex-1">
+          <Search className="absolute right-2 top-2.5 h-4 w-4 text-muted-foreground" />
+          <Input className="pr-8" placeholder="بحث بالاسم أو اسم المستخدم" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <select className="h-9 rounded-md border bg-background px-2 text-sm" value={fStage} onChange={(e) => setFStage(e.target.value)}><option value="">كل المراحل</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select>
+        <select className="h-9 rounded-md border bg-background px-2 text-sm" value={fType} onChange={(e) => setFType(e.target.value)}><option value="">كل الأنواع</option>{SCHOOL_TYPES.map((s) => <option key={s}>{s}</option>)}</select>
+        <span className="self-center text-sm text-muted-foreground">{filtered.length} من {schools.length}</span>
       </div>
 
       <div className="overflow-x-auto rounded-xl border bg-card">
@@ -100,7 +119,8 @@ function SchoolsPage() {
           <thead><tr className="border-b bg-muted/50 text-right"><th className="p-3">المدرسة</th><th className="p-3">اسم المستخدم</th><th className="p-3">المرحلة</th><th className="p-3 w-40">الاستكمال</th><th className="p-3">الحساب</th><th className="p-3 no-print">إجراءات</th></tr></thead>
           <tbody>
             {schools.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">لا توجد مدارس بعد</td></tr>}
-            {schools.map((s) => (
+            {schools.length > 0 && filtered.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">لا توجد نتائج مطابقة</td></tr>}
+            {filtered.map((s) => (
               <tr key={s.id} className="border-b">
                 <td className="p-3"><Link to="/admin/schools/$id" params={{ id: s.id }} className="font-semibold text-primary hover:underline">{s.name}</Link></td>
                 <td className="p-3 font-mono" dir="ltr">{s.username}</td>
@@ -120,6 +140,7 @@ function SchoolsPage() {
         </table>
       </div>
 
+      <BulkDialog open={bulkOpen} onOpenChange={setBulkOpen} busy={busy} onSubmit={async (list) => { await create(list); setBulkOpen(false); }} />
       <AddDialog open={addOpen} onOpenChange={setAddOpen} busy={busy} onSubmit={async (s) => { await create([s]); setAddOpen(false); }} />
 
       <Dialog open={!!pwFor} onOpenChange={(o) => !o && setPwFor(null)}>
@@ -177,6 +198,30 @@ function AddDialog({ open, onOpenChange, onSubmit, busy }: { open: boolean; onOp
           <div className="space-y-1"><Label>مدير المدرسة</Label><Input value={f["principal_name"] ?? ""} onChange={(e) => setF({ ...f, principal_name: e.target.value })} /></div>
           <Button type="submit" disabled={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} إضافة وتوليد الحساب</Button>
         </form>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function BulkDialog({ open, onOpenChange, onSubmit, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onSubmit: (list: Record<string, string | undefined>[]) => void; busy: boolean }) {
+  const [text, setText] = useState("");
+  const [stage, setStage] = useState("");
+  const [type, setType] = useState("");
+  // Each line = one school. Pasted Excel rows are tab-separated: name [TAB code]
+  const list = text.split(/\r?\n/).map((l) => l.split("\t").map((c) => c.trim())).filter((c) => c[0]).map((c) => ({ name: c[0], code: c[1] || undefined, stage, school_type: type }));
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent dir="rtl" className="max-w-xl">
+        <DialogHeader><DialogTitle>إضافة مدارس دفعة واحدة</DialogTitle></DialogHeader>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1"><Label>المرحلة (لكل المدارس)</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={stage} onChange={(e) => setStage(e.target.value)}><option value="">—</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select></div>
+          <div className="space-y-1"><Label>النوع (لكل المدارس)</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}><option value="">—</option>{SCHOOL_TYPES.map((s) => <option key={s}>{s}</option>)}</select></div>
+        </div>
+        <div className="space-y-1">
+          <Label>أسماء المدارس – كل مدرسة في سطر (يمكن لصق عمود من Excel، ويمكن لصق عمودين: الاسم ثم الكود)</Label>
+          <textarea className="min-h-48 w-full rounded-md border bg-background p-2 text-sm" value={text} onChange={(e) => setText(e.target.value)} placeholder={"مدرسة النور الابتدائية\nمدرسة الأمل الإعدادية"} />
+        </div>
+        <Button disabled={busy || !list.length} onClick={() => { onSubmit(list); setText(""); }}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} إضافة {list.length} مدرسة وتوليد الحسابات</Button>
       </DialogContent>
     </Dialog>
   );
