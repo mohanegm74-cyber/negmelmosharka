@@ -202,3 +202,27 @@ function AddDialog({ open, onOpenChange, onSubmit, busy }: { open: boolean; onOp
     </Dialog>
   );
 }
+
+function BulkDialog({ open, onOpenChange, onSubmit, busy }: { open: boolean; onOpenChange: (o: boolean) => void; onSubmit: (list: Record<string, string | undefined>[]) => void; busy: boolean }) {
+  const [text, setText] = useState("");
+  const [stage, setStage] = useState("");
+  const [type, setType] = useState("");
+  // Each line = one school. Pasted Excel rows are tab-separated: name [TAB code]
+  const list = text.split(/\r?\n/).map((l) => l.split("\t").map((c) => c.trim())).filter((c) => c[0]).map((c) => ({ name: c[0], code: c[1] || undefined, stage, school_type: type }));
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent dir="rtl" className="max-w-xl">
+        <DialogHeader><DialogTitle>إضافة مدارس دفعة واحدة</DialogTitle></DialogHeader>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="space-y-1"><Label>المرحلة (لكل المدارس)</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={stage} onChange={(e) => setStage(e.target.value)}><option value="">—</option>{STAGES.map((s) => <option key={s}>{s}</option>)}</select></div>
+          <div className="space-y-1"><Label>النوع (لكل المدارس)</Label><select className="h-9 w-full rounded-md border bg-background px-2 text-sm" value={type} onChange={(e) => setType(e.target.value)}><option value="">—</option>{SCHOOL_TYPES.map((s) => <option key={s}>{s}</option>)}</select></div>
+        </div>
+        <div className="space-y-1">
+          <Label>أسماء المدارس – كل مدرسة في سطر (يمكن لصق عمود من Excel، ويمكن لصق عمودين: الاسم ثم الكود)</Label>
+          <textarea className="min-h-48 w-full rounded-md border bg-background p-2 text-sm" value={text} onChange={(e) => setText(e.target.value)} placeholder={"مدرسة النور الابتدائية\nمدرسة الأمل الإعدادية"} />
+        </div>
+        <Button disabled={busy || !list.length} onClick={() => { onSubmit(list); setText(""); }}>{busy && <Loader2 className="h-4 w-4 animate-spin" />} إضافة {list.length} مدرسة وتوليد الحسابات</Button>
+      </DialogContent>
+    </Dialog>
+  );
+}
