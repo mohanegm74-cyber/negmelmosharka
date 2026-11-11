@@ -160,3 +160,24 @@ export const updateAdminCredentials = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message.includes("already") ? "اسم المستخدم مستخدم بالفعل" : error.message);
     return { ok: true };
   });
+
+/** Generates and stores passwords for schools that have no stored credentials yet. */
+export const fillMissingPasswords = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAdmin(context);
+    const sb = await admin();
+    const { data: schools } = await sb.from("schools").select("id, user_id");
+    const { data: creds } = await sb.from("school_credentials").select("school_id");
+    const have = new Set((creds ?? []).map((c: any) => c.school_id));
+    let filled = 0;
+    for (const s of schools ?? []) {
+      if (!s.user_id || have.has(s.id)) continue;
+      const password = generatePassword();
+      const { error } = await sb.auth.admin.updateUserById(s.user_id, { password });
+      if (error) continue;
+      await sb.from("school_credentials").upsert({ school_id: s.id, password, updated_at: new Date().toISOString() });
+      filled++;
+    }
+    return { filled };
+  });
