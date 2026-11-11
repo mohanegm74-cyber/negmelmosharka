@@ -6,7 +6,7 @@ describe("domain rules", () => {
     expect(usernameToEmail(" Admin ")).toBe("admin@cp-abuhammad.app");
   });
   it("generates 8-char passwords", () => {
-    expect(generatePassword()).toHaveLength(8);
+    expect(generatePassword()).toMatch(/^[A-Z]{2}[0-9]{6}$/);
   });
   it("empty school has 0% completion", () => {
     expect(computeStats({ data: {} }).completion).toBe(0);

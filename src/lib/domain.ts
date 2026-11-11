@@ -11,7 +11,15 @@ export function usernameToEmail(u: string): string {
 }
 
 const PW_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789";
-export function generatePassword(len = 8): string {
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+export function generatePassword(): string {
+  const arr = new Uint32Array(8);
+  crypto.getRandomValues(arr);
+  const l = Array.from(arr.slice(0, 2), (n) => LETTERS[n % LETTERS.length]).join("");
+  const d = Array.from(arr.slice(2), (n) => String(n % 10)).join("");
+  return l + d;
+}
+export function _oldGeneratePassword(len = 8): string {
   const arr = new Uint32Array(len);
   crypto.getRandomValues(arr);
   return Array.from(arr, (n) => PW_CHARS[n % PW_CHARS.length]).join("");
