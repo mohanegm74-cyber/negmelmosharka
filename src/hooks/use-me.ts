@@ -32,5 +32,5 @@ export async function fetchMe(portal?: Portal): Promise<Me | null> {
 }
 
 export function useMe() {
-  return useQuery({ queryKey: ["me", typeof window === "undefined" ? "" : window.location.pathname.split("/")[1]], queryFn: () => fetchMe(), staleTime: 60_000 });
+  return useQuery({ queryKey: ["me", typeof window === "undefined" ? "" : (window.location.pathname.startsWith("/school") ? "school" : "admin")], queryFn: () => fetchMe(), staleTime: 60_000 });
 }

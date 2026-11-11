@@ -5,7 +5,7 @@ import { fetchMe } from "@/hooks/use-me";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   beforeLoad: async ({ context }) => {
-    const me = await context.queryClient.fetchQuery({ queryKey: ["me"], queryFn: fetchMe, staleTime: 60_000 });
+    const me = await context.queryClient.fetchQuery({ queryKey: ["me", "admin"], queryFn: () => fetchMe("admin"), staleTime: 60_000 });
     if (me?.role !== "admin") throw redirect({ to: me?.role === "school" ? "/school" : "/" });
   },
   head: () => ({ meta: [{ title: "لوحة الإدارة | المشاركة المجتمعية" }] }),
