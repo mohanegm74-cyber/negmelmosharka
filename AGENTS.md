@@ -13,3 +13,5 @@
 - Logins are username-based: usernames map to synthetic emails via `usernameToEmail` in src/lib/domain.ts; public signup is disabled and accounts are created only by admin server functions (src/lib/admin.functions.ts) — why: schools get admin-controlled credentials.
 - Roles live in `user_roles` (admin/school); RLS restricts schools to their own row via `my_school_id()` — why: no school may see another school's data.
 - School checklist answers are stored in `schools.data` jsonb keyed by tab keys from `TABS`; completion % is computed by `computeStats` — why: one source of truth for progress on both sides.
+- Browser code imports `supabase` from `@/lib/sb`, which keeps separate admin/school sessions (chosen by URL path) — why: admin and school member can be signed in at once in one browser.
+- School passwords are generated server-side and mirrored in admin-only `school_credentials` — why: admins must always see each school's current password.
