@@ -70,3 +70,12 @@ export function fmtDate(d: string | null | undefined, withTime = false) {
     ? date.toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })
     : date.toLocaleDateString("ar-EG", { dateStyle: "medium" });
 }
+
+export const credentialsQuery = queryOptions({
+  queryKey: ["school_credentials"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("school_credentials").select("school_id, password");
+    if (error) throw error;
+    return Object.fromEntries((data ?? []).map((r) => [r.school_id, r.password])) as Record<string, string>;
+  },
+});
