@@ -65,7 +65,7 @@ export const createSchools = createServerFn({ method: "POST" })
         results.push({ name, username, password: "", ok: false, error: error?.message?.includes("already") ? "اسم المستخدم مستخدم بالفعل" : (error?.message ?? "خطأ غير معروف") });
         continue;
       }
-      const { error: e2 } = await sb.from("schools").insert({
+      const { data: ins, error: e2 } = await sb.from("schools").insert({
         code: username,
         username,
         name,
@@ -76,12 +76,13 @@ export const createSchools = createServerFn({ method: "POST" })
         phone: s.phone ?? "",
         user_id: u.user.id,
         updated_by_name: "الإدارة",
-      });
+      }).select("id").single();
       if (e2) {
         await sb.auth.admin.deleteUser(u.user.id);
         results.push({ name, username, password: "", ok: false, error: e2.message });
         continue;
       }
+      if (ins) await sb.from("school_credentials").insert({ school_id: ins.id, password });
       await sb.from("user_roles").insert({ user_id: u.user.id, role: "school" });
       results.push({ name, username, password, ok: true });
     }
@@ -102,6 +103,7 @@ export const setSchoolPassword = createServerFn({ method: "POST" })
     const password = data.password || generatePassword();
     const { error } = await sb.auth.admin.updateUserById(s.user_id, { password });
     if (error) throw new Error(error.message);
+    await sb.from("school_credentials").upsert({ school_id: data.schoolId, password, updated_at: new Date().toISOString() });
     return { username: s.username, password };
   });
 

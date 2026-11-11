@@ -9,7 +9,7 @@ import { ANNOUNCEMENT_KINDS } from "@/lib/domain";
 
 export const Route = createFileRoute("/_authenticated/school")({
   beforeLoad: async ({ context }) => {
-    const me = await context.queryClient.fetchQuery({ queryKey: ["me"], queryFn: fetchMe, staleTime: 60_000 });
+    const me = await context.queryClient.fetchQuery({ queryKey: ["me", "school"], queryFn: () => fetchMe("school"), staleTime: 60_000 });
     if (me?.role === "admin") throw redirect({ to: "/admin" });
     if (me?.role !== "school" || !me.schoolId) throw redirect({ to: "/" });
     return { schoolId: me.schoolId, displayName: me.displayName };

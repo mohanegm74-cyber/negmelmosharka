@@ -111,6 +111,32 @@ export type Database = {
           },
         ]
       }
+      school_credentials: {
+        Row: {
+          password: string
+          school_id: string
+          updated_at: string
+        }
+        Insert: {
+          password: string
+          school_id: string
+          updated_at?: string
+        }
+        Update: {
+          password?: string
+          school_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_credentials_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: true
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       schools: {
         Row: {
           active: boolean

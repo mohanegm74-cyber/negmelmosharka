@@ -3,7 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, X, Save, Printer, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/sb";
 import { schoolsQuery, logActivity } from "@/lib/queries";
 import { VISIT_ITEMS } from "@/lib/domain";
 import { Button } from "@/components/ui/button";

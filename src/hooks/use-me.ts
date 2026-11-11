@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase as current, type Portal, clientFor } from "@/lib/sb";
 
 export type Me = {
   userId: string;
@@ -9,7 +9,8 @@ export type Me = {
   schoolId: string | null;
 };
 
-export async function fetchMe(): Promise<Me | null> {
+export async function fetchMe(portal?: Portal): Promise<Me | null> {
+  const supabase = portal ? clientFor(portal) : current;
   const { data } = await supabase.auth.getUser();
   const user = data.user;
   if (!user) return null;
@@ -31,5 +32,5 @@ export async function fetchMe(): Promise<Me | null> {
 }
 
 export function useMe() {
-  return useQuery({ queryKey: ["me"], queryFn: fetchMe, staleTime: 60_000 });
+  return useQuery({ queryKey: ["me", typeof window === "undefined" ? "" : (window.location.pathname.startsWith("/school") ? "school" : "admin")], queryFn: () => fetchMe(), staleTime: 60_000 });
 }

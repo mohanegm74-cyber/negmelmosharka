@@ -3,7 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Megaphone, Pencil, Trash2, Send, BellRing } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/sb";
 import { announcementsQuery, fmtDate, schoolsQuery } from "@/lib/queries";
 import { ANNOUNCEMENT_KINDS } from "@/lib/domain";
 import { Button } from "@/components/ui/button";

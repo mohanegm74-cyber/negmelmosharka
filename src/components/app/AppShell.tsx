@@ -1,8 +1,9 @@
 import { Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { LogOut, Menu, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/sb";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 
@@ -11,9 +12,12 @@ export type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boo
 export function AppShell({ nav, title, subtitle, children }: { nav: NavItem[]; title: string; subtitle?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
+  const qc = useQueryClient();
   async function logout() {
-    await supabase.auth.signOut();
-    navigate({ to: "/" });
+    await qc.cancelQueries();
+    qc.clear();
+    await supabase.auth.signOut({ scope: "local" });
+    navigate({ to: "/", replace: true });
   }
   const sidebar = (
     <div className="flex h-full flex-col">

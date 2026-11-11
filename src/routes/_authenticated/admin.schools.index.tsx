@@ -3,7 +3,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { Plus, ListPlus, Search, FileSpreadsheet, Download, KeyRound, Trash2, Power, Loader2, Printer } from "lucide-react";
 import { toast } from "sonner";
-import { schoolsQuery, logActivity } from "@/lib/queries";
+import { schoolsQuery, credentialsQuery, logActivity } from "@/lib/queries";
 import { createSchools, deleteSchool, setSchoolActive, setSchoolPassword } from "@/lib/admin.functions";
 import { STAGES, SCHOOL_TYPES } from "@/lib/domain";
 import { exportExcel, readExcel } from "@/lib/excel";
@@ -14,7 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ProgressBar } from "@/components/app/StatCard";
 
 export const Route = createFileRoute("/_authenticated/admin/schools/")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(schoolsQuery),
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(schoolsQuery), context.queryClient.ensureQueryData(credentialsQuery)]),
   component: SchoolsPage,
 });
 
@@ -25,6 +25,7 @@ const COLS: Record<string, string> = { code: "كود المدرسة", name: "ا�
 function SchoolsPage() {
   const qc = useQueryClient();
   const { data: schools } = useSuspenseQuery(schoolsQuery);
+  const { data: pw } = useSuspenseQuery(credentialsQuery);
   const [addOpen, setAddOpen] = useState(false);
   const [creds, setCreds] = useState<Cred[] | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,7 +39,7 @@ function SchoolsPage() {
     (!fStage || s.stage === fStage) && (!fType || s.school_type === fType) &&
     (!qq || s.name.toLowerCase().includes(qq) || s.username.toLowerCase().includes(qq) || s.code.toLowerCase().includes(qq)));
   const fileRef = useRef<HTMLInputElement>(null);
-  const refresh = () => qc.invalidateQueries({ queryKey: ["schools"] });
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["schools"] }); qc.invalidateQueries({ queryKey: ["school_credentials"] }); };
 
   async function create(list: Record<string, string | undefined>[]) {
     setBusy(true);
@@ -71,6 +72,7 @@ function SchoolsPage() {
       const r = await setSchoolPassword({ data: { schoolId: id, password } });
       const s = schools.find((x) => x.id === id);
       setCreds([{ name: s?.name ?? "", username: r.username, password: r.password, ok: true }]);
+      refresh();
       setPwFor(null);
     } catch (e) {
       toast.error((e as Error).message);
@@ -90,7 +92,7 @@ function SchoolsPage() {
     refresh();
   }
 
-  const accountsRows = () => schools.map((s) => ({ "اسم المدرسة": s.name, "الكود": s.code, "اسم المستخدم": s.username, "المرحلة": s.stage, "مسؤول المشاركة": s.officer_name, "الحالة": s.active ? "نشط" : "موقوف" }));
+  const accountsRows = () => schools.map((s) => ({ "اسم المدرسة": s.name, "الكود": s.code, "اسم المستخدم": s.username, "كلمة المرور": pw[s.id] ?? "", "المرحلة": s.stage, "مسؤول المشاركة": s.officer_name, "الحالة": s.active ? "نشط" : "موقوف" }));
 
   return (
     <div className="space-y-5">
@@ -116,14 +118,15 @@ function SchoolsPage() {
 
       <div className="overflow-x-auto rounded-xl border bg-card">
         <table className="w-full text-sm">
-          <thead><tr className="border-b bg-muted/50 text-right"><th className="p-3">المدرسة</th><th className="p-3">اسم المستخدم</th><th className="p-3">المرحلة</th><th className="p-3 w-40">الاستكمال</th><th className="p-3">الحساب</th><th className="p-3 no-print">إجراءات</th></tr></thead>
+          <thead><tr className="border-b bg-muted/50 text-right"><th className="p-3">المدرسة</th><th className="p-3">اسم المستخدم</th><th className="p-3">كلمة المرور</th><th className="p-3">المرحلة</th><th className="p-3 w-40">الاستكمال</th><th className="p-3">الحساب</th><th className="p-3 no-print">إجراءات</th></tr></thead>
           <tbody>
-            {schools.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">لا توجد مدارس بعد</td></tr>}
-            {schools.length > 0 && filtered.length === 0 && <tr><td colSpan={6} className="p-8 text-center text-muted-foreground">لا توجد نتائج مطابقة</td></tr>}
+            {schools.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">لا توجد مدارس بعد</td></tr>}
+            {schools.length > 0 && filtered.length === 0 && <tr><td colSpan={7} className="p-8 text-center text-muted-foreground">لا توجد نتائج مطابقة</td></tr>}
             {filtered.map((s) => (
               <tr key={s.id} className="border-b">
                 <td className="p-3"><Link to="/admin/schools/$id" params={{ id: s.id }} className="font-semibold text-primary hover:underline">{s.name}</Link></td>
                 <td className="p-3 font-mono" dir="ltr">{s.username}</td>
+                <td className="p-3 font-mono" dir="ltr">{pw[s.id] ?? "—"}</td>
                 <td className="p-3">{s.stage || "—"}</td>
                 <td className="p-3"><ProgressBar value={s.progress} /></td>
                 <td className="p-3">{s.active ? <span className="rounded-full bg-success/15 px-2 py-0.5 text-xs text-success">نشط</span> : <span className="rounded-full bg-destructive/10 px-2 py-0.5 text-xs text-destructive">موقوف</span>}</td>
@@ -153,7 +156,7 @@ function SchoolsPage() {
       <Dialog open={!!creds} onOpenChange={(o) => !o && setCreds(null)}>
         <DialogContent dir="rtl" className="max-w-2xl">
           <DialogHeader><DialogTitle>بيانات الدخول</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">احتفظ بهذه البيانات الآن؛ كلمات المرور محفوظة مشفّرة ولا يمكن عرضها مرة أخرى (يمكن إعادة تعيينها في أي وقت).</p>
+          <p className="text-sm text-muted-foreground">كلمات المرور مولّدة تلقائيًا ومحفوظة وتظهر دائمًا في جدول المدارس، ولا يغيّرها إلا مسؤول الإدارة.</p>
           <div className="max-h-80 overflow-y-auto">
             <table className="w-full text-sm">
               <thead><tr className="border-b text-right"><th className="p-2">المدرسة</th><th className="p-2">اسم المستخدم</th><th className="p-2">كلمة المرور</th></tr></thead>
