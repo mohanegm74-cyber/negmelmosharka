@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import { Plus, ListPlus, Search, FileSpreadsheet, Download, KeyRound, Trash2, Power, Loader2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { schoolsQuery, credentialsQuery, logActivity } from "@/lib/queries";
-import { createSchools, deleteSchool, setSchoolActive, setSchoolPassword } from "@/lib/admin.functions";
+import { createSchools, deleteSchool, fillMissingPasswords, setSchoolActive, setSchoolPassword } from "@/lib/admin.functions";
 import { STAGES, SCHOOL_TYPES } from "@/lib/domain";
 import { exportExcel, readExcel } from "@/lib/excel";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ function SchoolsPage() {
     (!qq || s.name.toLowerCase().includes(qq) || s.username.toLowerCase().includes(qq) || s.code.toLowerCase().includes(qq)));
   const fileRef = useRef<HTMLInputElement>(null);
   const refresh = () => { qc.invalidateQueries({ queryKey: ["schools"] }); qc.invalidateQueries({ queryKey: ["school_credentials"] }); };
+  useEffect(() => { fillMissingPasswords().then((r) => { if (r.filled) refresh(); }).catch(() => {}); }, []);
 
   async function create(list: Record<string, string | undefined>[]) {
     setBusy(true);
