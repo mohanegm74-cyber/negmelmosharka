@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { ShieldCheck, School, Loader2, LogIn } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { clientFor } from "@/lib/sb";
 import { usernameToEmail } from "@/lib/domain";
 import { ensureAdmin } from "@/lib/admin.functions";
 import { fetchMe } from "@/hooks/use-me";
@@ -34,6 +34,7 @@ function LoginCard({ kind }: { kind: "admin" | "school" }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
+    const supabase = clientFor(kind);
     try {
       if (isAdmin) await ensureAdmin().catch(() => null);
       const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password });
@@ -41,7 +42,7 @@ function LoginCard({ kind }: { kind: "admin" | "school" }) {
         toast.error(error.message.includes("banned") ? "هذا الحساب موقوف، تواصل مع الإدارة" : "اسم المستخدم أو كلمة المرور غير صحيحة");
         return;
       }
-      const me = await fetchMe();
+      const me = await fetchMe(kind);
       if (isAdmin && me?.role !== "admin") {
         await supabase.auth.signOut();
         toast.error("هذا الحساب ليس حساب إدارة");

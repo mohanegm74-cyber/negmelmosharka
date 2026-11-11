@@ -2,7 +2,7 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, X, Loader2, CloudCheck, Send, Award } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/sb";
 import { BASIC_FIELDS, SCHOOL_TYPES, STAGES, TABS, computeStats, evaluationLabel, type SchoolData } from "@/lib/domain";
 import { fmtDate, logActivity, schoolQuery } from "@/lib/queries";
 import { Attachments } from "./Attachments";

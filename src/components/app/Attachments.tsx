@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import { FileText, Loader2, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/sb";
 import { Button } from "@/components/ui/button";
 
 export function Attachments({ schoolId, tabKey, canEdit = true }: { schoolId: string; tabKey: string; canEdit?: boolean }) {

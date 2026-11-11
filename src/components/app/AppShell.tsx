@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { LogOut, Menu, X } from "lucide-react";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase } from "@/lib/sb";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
 
