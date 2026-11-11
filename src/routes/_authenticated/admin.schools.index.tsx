@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Plus, ListPlus, Search, FileSpreadsheet, Download, KeyRound, Trash2, Power, Loader2, Printer } from "lucide-react";
 import { toast } from "sonner";
 import { schoolsQuery, credentialsQuery, logActivity } from "@/lib/queries";
