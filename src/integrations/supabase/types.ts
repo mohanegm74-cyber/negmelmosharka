@@ -22,6 +22,7 @@ export type Database = {
           id: string
           school_id: string | null
         }
+        ComputedFields: never
         Insert: {
           action: string
           by_name?: string | null
@@ -57,6 +58,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body?: string
           created_at?: string
@@ -87,6 +89,7 @@ export type Database = {
           id: string
           school_id: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -117,6 +120,7 @@ export type Database = {
           school_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           password: string
           school_id: string
@@ -143,7 +147,7 @@ export type Database = {
           address: string
           code: string
           created_at: string
-          data: Json
+          data: NonNullable<Json>
           id: string
           name: string
           officer_address: string
@@ -162,12 +166,13 @@ export type Database = {
           user_id: string | null
           username: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           address?: string
           code: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           name: string
           officer_address?: string
@@ -191,7 +196,7 @@ export type Database = {
           address?: string
           code?: string
           created_at?: string
-          data?: Json
+          data?: NonNullable<Json>
           id?: string
           name?: string
           officer_address?: string
@@ -218,6 +223,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -236,7 +242,7 @@ export type Database = {
           created_at: string
           created_by_name: string | null
           id: string
-          items: Json
+          items: NonNullable<Json>
           next_followup: string | null
           notes: string
           officer_name: string
@@ -246,12 +252,13 @@ export type Database = {
           updated_at: string
           visit_date: string
         }
+        ComputedFields: never
         Insert: {
           actions?: string
           created_at?: string
           created_by_name?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           next_followup?: string | null
           notes?: string
           officer_name?: string
@@ -266,7 +273,7 @@ export type Database = {
           created_at?: string
           created_by_name?: string | null
           id?: string
-          items?: Json
+          items?: NonNullable<Json>
           next_followup?: string | null
           notes?: string
           officer_name?: string
@@ -298,7 +305,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      my_school_id: { Args: never; Returns: string }
+      my_school_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin" | "school"
