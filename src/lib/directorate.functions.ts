@@ -92,7 +92,7 @@ export const setDistrictUsername = createServerFn({ method: "POST" })
     const sb = await admin();
     const { data: d } = await sb.from("districts").select("user_id").eq("id", data.districtId).single();
     if (!d?.user_id) throw new Error("الإدارة غير موجودة");
-    const { error } = await sb.auth.admin.updateUserById(d.user_id, { email: usernameToEmail(data.username), email_confirm: true });
+    const { error } = await sb.auth.admin.updateUserById(d.user_id, { email: usernameToEmail(data.username), email_confirm: true, user_metadata: { username: data.username } });
     if (error) throw new Error(authErrorAr(error.message));
     await sb.from("districts").update({ username: data.username }).eq("id", data.districtId);
     return { username: data.username };

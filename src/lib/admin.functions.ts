@@ -178,6 +178,10 @@ export const updateAdminCredentials = createServerFn({ method: "POST" })
     const { error } = await sb.auth.admin.updateUserById(context.userId, update);
     if (error) throw new Error(authErrorAr(error.message));
     if (data.username) await sb.from("districts").update({ username: normalizeUsername(data.username) }).eq("user_id", context.userId);
+    if (data.password) {
+      const { data: d } = await sb.from("districts").select("id").eq("user_id", context.userId).maybeSingle();
+      if (d) await sb.from("district_credentials").upsert({ district_id: d.id, password: data.password, updated_at: new Date().toISOString() });
+    }
     return { ok: true };
   });
 
