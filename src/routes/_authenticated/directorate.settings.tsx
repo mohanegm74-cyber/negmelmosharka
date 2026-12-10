@@ -12,19 +12,18 @@ import { normalizePassword } from "@/lib/domain";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OFFICIAL_FIELDS } from "@/lib/official-settings";
 
 export const Route = createFileRoute("/_authenticated/directorate/settings")({
   loader: ({ context }) => context.queryClient.ensureQueryData(dirSettingsQuery),
+  head: () => ({ meta: [{ title: "إعدادات المديرية | منظومة المشاركة المجتمعية" }, { name: "description", content: "البيانات الوظيفية والإدارية والعام الدراسي للمديرية." }, { property: "og:title", content: "إعدادات المديرية | المشاركة المجتمعية" }, { property: "og:description", content: "إدارة أسماء المسؤولين وبيانات المديرية." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DirSettings,
 });
 
 const FIELDS = [
-  ["directorate_name", "اسم المديرية"],
-  ["undersecretary_name", "وكيل الوزارة"],
+  ...OFFICIAL_FIELDS,
   ["general_manager_name", "مدير عام المديرية"],
   ["department_head_name", "رئيس قسم المشاركة المجتمعية بالمديرية"],
-  ["phone", "الهاتف"],
-  ["address", "العنوان"],
 ] as const;
 
 function DirSettings() {
@@ -40,7 +39,7 @@ function DirSettings() {
   async function save(e: React.FormEvent) {
     e.preventDefault();
     const { error } = await supabase.from("directorate_settings").update({ ...v, updated_at: new Date().toISOString() }).eq("id", 1);
-    if (error) toast.error(error.message); else { toast.success("تم حفظ بيانات المديرية"); qc.invalidateQueries({ queryKey: ["directorate_settings"] }); }
+    if (error) toast.error(error.message); else { toast.success("تم حفظ بيانات المديرية"); qc.invalidateQueries({ queryKey: ["directorate_settings"] }); qc.invalidateQueries({ queryKey: ["footer_settings"] }); }
   }
   async function saveUser(e: React.FormEvent) {
     e.preventDefault();
@@ -58,7 +57,8 @@ function DirSettings() {
     <div className="max-w-4xl space-y-5">
       <form onSubmit={save} className="grid gap-3 rounded-xl border bg-card p-5 md:grid-cols-2">
         <h3 className="flex items-center gap-2 font-bold md:col-span-2"><Landmark className="h-5 w-5 text-primary" /> البيانات الوظيفية والإدارية للمديرية</h3>
-        {FIELDS.map(([k, l]) => <div key={k} className="space-y-1"><Label>{l}</Label><Input value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></div>)}
+        {FIELDS.map(([k, l]) => <div key={k} className="space-y-1"><Label htmlFor={`dir-${k}`}>{l}</Label><Input id={`dir-${k}`} value={v[k] ?? ""} onChange={(e) => setV({ ...v, [k]: e.target.value })} /></div>)}
+        <p className="text-sm text-muted-foreground md:col-span-2">مصمم البرنامج الأستاذ / محمد نجم — إدارة أبوحماد التعليمية</p>
         <div className="md:col-span-2"><Button type="submit">حفظ البيانات</Button></div>
       </form>
       <div className="grid gap-5 md:grid-cols-2">

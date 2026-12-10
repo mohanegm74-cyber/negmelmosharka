@@ -11,8 +11,9 @@ import { myDistrictQuery } from "@/lib/hierarchy";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { OFFICIAL_FIELDS } from "@/lib/official-settings";
 
-export const Route = createFileRoute("/_authenticated/admin/settings")({ component: Settings });
+export const Route = createFileRoute("/_authenticated/admin/settings")({ component: Settings, head: () => ({ meta: [{ title: "إعدادات الإدارة | منظومة المشاركة المجتمعية" }, { name: "description", content: "البيانات الوظيفية والإدارية والعام الدراسي للإدارة التعليمية." }, { property: "og:title", content: "إعدادات الإدارة | المشاركة المجتمعية" }, { property: "og:description", content: "إدارة أسماء المسؤولين وبيانات الإدارة التعليمية." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }) });
 
 function Settings() {
   const { data: me } = useMe();
@@ -64,11 +65,10 @@ function Settings() {
 }
 
 const DISTRICT_FIELDS = [
+  ...OFFICIAL_FIELDS,
   ["manager_name", "مدير عام الإدارة"],
   ["head_name", "رئيس قسم المشاركة المجتمعية"],
   ["followup_manager_name", "مدير إدارة المتابعة"],
-  ["phone", "هاتف الإدارة"],
-  ["address", "عنوان الإدارة"],
 ] as const;
 
 function DistrictInfo() {
@@ -77,15 +77,17 @@ function DistrictInfo() {
   if (!d) return null;
   async function save(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!d) return;
     const fd = new FormData(e.currentTarget);
     const upd = Object.fromEntries(DISTRICT_FIELDS.map(([k]) => [k, String(fd.get(k) ?? "").trim()])) as { manager_name: string };
-    const { error } = await supabase.from("districts").update(upd).eq("id", d!.id);
-    if (error) toast.error(error.message); else { toast.success("تم حفظ بيانات الإدارة"); qc.invalidateQueries({ queryKey: ["my_district"] }); }
+    const { error } = await supabase.from("districts").update(upd).eq("id", d.id);
+    if (error) toast.error(error.message); else { toast.success("تم حفظ بيانات الإدارة"); qc.invalidateQueries({ queryKey: ["my_district"] }); qc.invalidateQueries({ queryKey: ["footer_settings"] }); }
   }
   return (
     <form key={d.updated_at} onSubmit={save} className="grid gap-3 rounded-xl border bg-card p-5 md:grid-cols-2">
       <h3 className="font-bold md:col-span-2">البيانات الوظيفية والإدارية – {d.name}</h3>
-      {DISTRICT_FIELDS.map(([k, l]) => <div key={k} className="space-y-1"><Label>{l}</Label><Input name={k} defaultValue={String(d[k] ?? "")} /></div>)}
+      {DISTRICT_FIELDS.map(([k, l]) => <div key={k} className="space-y-1"><Label htmlFor={`district-${k}`}>{l}</Label><Input id={`district-${k}`} name={k} defaultValue={String(d[k] ?? "")} /></div>)}
+      <p className="text-sm text-muted-foreground md:col-span-2">مصمم البرنامج الأستاذ / محمد نجم — إدارة أبوحماد التعليمية</p>
       <div className="md:col-span-2"><Button type="submit">حفظ البيانات</Button></div>
     </form>
   );

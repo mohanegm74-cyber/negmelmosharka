@@ -128,33 +128,45 @@ export type Database = {
       }
       directorate_settings: {
         Row: {
+          academic_year: string
           address: string
           department_head_name: string
+          deputy_name: string
           directorate_name: string
+          general_education_name: string
           general_manager_name: string
           id: number
           phone: string
+          section_manager_name: string
           undersecretary_name: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          academic_year?: string
           address?: string
           department_head_name?: string
+          deputy_name?: string
           directorate_name?: string
+          general_education_name?: string
           general_manager_name?: string
           id?: number
           phone?: string
+          section_manager_name?: string
           undersecretary_name?: string
           updated_at?: string
         }
         Update: {
+          academic_year?: string
           address?: string
           department_head_name?: string
+          deputy_name?: string
           directorate_name?: string
+          general_education_name?: string
           general_manager_name?: string
           id?: number
           phone?: string
+          section_manager_name?: string
           undersecretary_name?: string
           updated_at?: string
         }
@@ -228,44 +240,62 @@ export type Database = {
       }
       districts: {
         Row: {
+          academic_year: string
           active: boolean
           address: string
           created_at: string
+          deputy_name: string
+          directorate_name: string
           followup_manager_name: string
+          general_education_name: string
           head_name: string
           id: string
           manager_name: string
           name: string
           phone: string
+          section_manager_name: string
+          undersecretary_name: string
           updated_at: string
           user_id: string | null
           username: string
         }
         ComputedFields: never
         Insert: {
+          academic_year?: string
           active?: boolean
           address?: string
           created_at?: string
+          deputy_name?: string
+          directorate_name?: string
           followup_manager_name?: string
+          general_education_name?: string
           head_name?: string
           id?: string
           manager_name?: string
           name: string
           phone?: string
+          section_manager_name?: string
+          undersecretary_name?: string
           updated_at?: string
           user_id?: string | null
           username: string
         }
         Update: {
+          academic_year?: string
           active?: boolean
           address?: string
           created_at?: string
+          deputy_name?: string
+          directorate_name?: string
           followup_manager_name?: string
+          general_education_name?: string
           head_name?: string
           id?: string
           manager_name?: string
           name?: string
           phone?: string
+          section_manager_name?: string
+          undersecretary_name?: string
           updated_at?: string
           user_id?: string | null
           username?: string
@@ -581,6 +611,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      footer_settings: { Args: Record<PropertyKey, never>; Returns: Json }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

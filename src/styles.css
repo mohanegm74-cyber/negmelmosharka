@@ -117,7 +117,18 @@
   box-shadow: var(--shadow-soft);
 }
 
+.designer-logo-pulse { animation: designer-pulse 3s ease-in-out infinite; }
+.designer-logo-wave { animation: designer-wave 5s ease-in-out infinite; }
+.designer-credit { animation: designer-blink 4s ease-in-out infinite; }
+@keyframes designer-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes designer-wave { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+@keyframes designer-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.65; } }
+@media (prefers-reduced-motion: reduce) {
+  .designer-logo-pulse, .designer-logo-wave, .designer-credit { animation: none; }
+}
 @media print {
+  .app-footer { break-inside: avoid; }
+  .designer-logo-pulse, .designer-logo-wave, .designer-credit { animation: none; }
   .no-print { display: none !important; }
   body { background: white; }
   .print-area { padding: 0 !important; margin: 0 !important; }

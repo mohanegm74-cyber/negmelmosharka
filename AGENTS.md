@@ -10,6 +10,8 @@
 <!-- LOVABLE:END -->
 
 ## Architecture rules
+- Official footer data is returned by the authenticated `footer_settings` RPC as an allowlisted projection; district overrides apply only to its own district and schools — why: shared official information must not expose school files or widen settings-table access.
+- Official field keys and footer scope logic live in `src/lib/official-settings.ts` — why: both settings forms and all footers use consistent labels and level rules.
 - Logins are username-based: usernames map to synthetic emails via `usernameToEmail` in src/lib/domain.ts; public signup is disabled and accounts are created only by admin server functions (src/lib/admin.functions.ts) — why: schools get admin-controlled credentials.
 - Roles live in `user_roles` (admin/school); RLS restricts schools to their own row via `my_school_id()` — why: no school may see another school's data.
 - School checklist answers are stored in `schools.data` jsonb keyed by tab keys from `TABS`; completion % is computed by `computeStats` — why: one source of truth for progress on both sides.

@@ -20,6 +20,8 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "دخول الإدارة ومسؤولي المشاركة المجتمعية بمدارس إدارة أبو حماد التعليمية." },
       { property: "og:title", content: "منظومة المشاركة المجتمعية بالمدارس" },
       { property: "og:description", content: "قسم المشاركة المجتمعية – إدارة أبو حماد التعليمية – مديرية التربية والتعليم بالشرقية." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: LoginPage,
