@@ -9,6 +9,7 @@ import { STAGES, computeStats, needsFollowUp } from "@/lib/domain";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () => ({ meta: [{ title: "إحصائيات الإدارة | المشاركة المجتمعية" }, { name: "description", content: "إحصائيات الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "إحصائيات الإدارة | المشاركة المجتمعية" }, { property: "og:description", content: "إحصائيات الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([
     context.queryClient.ensureQueryData(schoolsQuery),
     context.queryClient.ensureQueryData(visitsQuery),

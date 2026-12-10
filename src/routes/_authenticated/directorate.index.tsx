@@ -7,6 +7,7 @@ import { districtReportsQuery, districtsQuery, latestByDistrict } from "@/lib/hi
 import { fmtDate } from "@/lib/queries";
 
 export const Route = createFileRoute("/_authenticated/directorate/")({
+  head: () => ({ meta: [{ title: "إحصائيات المديرية | المشاركة المجتمعية" }, { name: "description", content: "إحصائيات المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "إحصائيات المديرية | المشاركة المجتمعية" }, { property: "og:description", content: "إحصائيات المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(districtsQuery), context.queryClient.ensureQueryData(districtReportsQuery)]),
   component: DirDashboard,
 });

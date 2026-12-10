@@ -13,6 +13,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 export const Route = createFileRoute("/_authenticated/directorate/districts")({
+  head: () => ({ meta: [{ title: "الإدارات والحسابات | المشاركة المجتمعية" }, { name: "description", content: "الإدارات والحسابات في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "الإدارات والحسابات | المشاركة المجتمعية" }, { property: "og:description", content: "الإدارات والحسابات في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(districtsQuery), context.queryClient.ensureQueryData(districtCredsQuery)]),
   component: Districts,
 });

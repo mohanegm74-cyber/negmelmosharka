@@ -14,6 +14,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { ProgressBar } from "@/components/app/StatCard";
 
 export const Route = createFileRoute("/_authenticated/admin/schools/")({
+  head: () => ({ meta: [{ title: "المدارس والحسابات | المشاركة المجتمعية" }, { name: "description", content: "المدارس والحسابات في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "المدارس والحسابات | المشاركة المجتمعية" }, { property: "og:description", content: "المدارس والحسابات في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(schoolsQuery), context.queryClient.ensureQueryData(credentialsQuery)]),
   component: SchoolsPage,
 });

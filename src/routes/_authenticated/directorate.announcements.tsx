@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/directorate/announcements")({
+  head: () => ({ meta: [{ title: "إعلانات المديرية | المشاركة المجتمعية" }, { name: "description", content: "إعلانات المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "إعلانات المديرية | المشاركة المجتمعية" }, { property: "og:description", content: "إعلانات المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(dirAnnouncementsQuery), context.queryClient.ensureQueryData(districtsQuery)]),
   component: DirAnnouncements,
 });

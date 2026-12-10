@@ -7,6 +7,7 @@ import { exportExcel } from "@/lib/excel";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authenticated/admin/visits/")({
+  head: () => ({ meta: [{ title: "الزيارات والمتابعة | المشاركة المجتمعية" }, { name: "description", content: "الزيارات والمتابعة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "الزيارات والمتابعة | المشاركة المجتمعية" }, { property: "og:description", content: "الزيارات والمتابعة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(visitsQuery),
   component: VisitsPage,
 });

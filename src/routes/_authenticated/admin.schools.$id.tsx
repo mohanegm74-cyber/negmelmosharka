@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/admin/schools/$id")({
+  head: () => ({ meta: [{ title: "ملف المدرسة لدى الإدارة | المشاركة المجتمعية" }, { name: "description", content: "ملف المدرسة لدى الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "ملف المدرسة لدى الإدارة | المشاركة المجتمعية" }, { property: "og:description", content: "ملف المدرسة لدى الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context, params }) => Promise.all([
     context.queryClient.ensureQueryData(schoolQuery(params.id)),
     context.queryClient.ensureQueryData(feedbackQuery(params.id)),

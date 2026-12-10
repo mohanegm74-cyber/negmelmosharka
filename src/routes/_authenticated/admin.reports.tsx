@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { SendToDirectorate } from "@/components/app/SendToDirectorate";
 
 export const Route = createFileRoute("/_authenticated/admin/reports")({
+  head: () => ({ meta: [{ title: "تقارير الإدارة | المشاركة المجتمعية" }, { name: "description", content: "تقارير الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "تقارير الإدارة | المشاركة المجتمعية" }, { property: "og:description", content: "تقارير الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(schoolsQuery), context.queryClient.ensureQueryData(visitsQuery)]),
   component: Reports,
 });

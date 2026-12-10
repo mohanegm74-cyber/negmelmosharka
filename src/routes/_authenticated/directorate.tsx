@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/directorate")({
     const me = await context.queryClient.fetchQuery({ queryKey: ["me", "directorate"], queryFn: () => fetchMe("directorate"), staleTime: 60_000 });
     if (me?.role !== "directorate") throw redirect({ to: "/" });
   },
-  head: () => ({ meta: [{ title: "لوحة المديرية | المشاركة المجتمعية" }, { name: "description", content: "لوحة التحكم المركزية للمديرية لمتابعة تقارير الإدارات التعليمية." }] }),
+  head: () => ({ meta: [{ title: "لوحة المديرية | المشاركة المجتمعية" }, { name: "description", content: "لوحة المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "لوحة المديرية | المشاركة المجتمعية" }, { property: "og:description", content: "لوحة المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: DirectorateLayout,
 });
 

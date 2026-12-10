@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/admin/visits/$visitId")({
+  head: () => ({ meta: [{ title: "تفاصيل الزيارة المدرسية | المشاركة المجتمعية" }, { name: "description", content: "تفاصيل الزيارة المدرسية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "تفاصيل الزيارة المدرسية | المشاركة المجتمعية" }, { property: "og:description", content: "تفاصيل الزيارة المدرسية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: (s: Record<string, unknown>) => ({ school: typeof s["school"] === "string" ? s["school"] : undefined }),
   loader: async ({ context, params }) => {
     await context.queryClient.ensureQueryData(schoolsQuery);

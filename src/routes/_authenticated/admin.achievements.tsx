@@ -12,7 +12,7 @@ import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/admin/achievements")({
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(allAchievementsQuery), context.queryClient.ensureQueryData(schoolsQuery)]),
-  head: () => ({ meta: [{ title: "إنجازات المشاركة | لوحة الإدارة" }] }),
+  head: () => ({ meta: [{ title: "إنجازات المدارس | المشاركة المجتمعية" }, { name: "description", content: "إنجازات المدارس في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "إنجازات المدارس | المشاركة المجتمعية" }, { property: "og:description", content: "إنجازات المدارس في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AchievementsPage,
 });
 

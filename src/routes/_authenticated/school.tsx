@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated/school")({
     context.queryClient.ensureQueryData(announcementsQuery),
     context.queryClient.ensureQueryData(feedbackQuery(context.schoolId)),
   ]),
-  head: () => ({ meta: [{ title: "ملف المدرسة | المشاركة المجتمعية" }] }),
+  head: () => ({ meta: [{ title: "ملف عضو المشاركة بالمدرسة | المشاركة المجتمعية" }, { name: "description", content: "ملف عضو المشاركة بالمدرسة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "ملف عضو المشاركة بالمدرسة | المشاركة المجتمعية" }, { property: "og:description", content: "ملف عضو المشاركة بالمدرسة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: SchoolPage,
 });
 

@@ -8,7 +8,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
     const me = await context.queryClient.fetchQuery({ queryKey: ["me", "admin"], queryFn: () => fetchMe("admin"), staleTime: 60_000 });
     if (me?.role !== "admin") throw redirect({ to: me?.role === "school" ? "/school" : "/" });
   },
-  head: () => ({ meta: [{ title: "لوحة الإدارة | المشاركة المجتمعية" }] }),
+  head: () => ({ meta: [{ title: "لوحة الإدارة التعليمية | المشاركة المجتمعية" }, { name: "description", content: "لوحة الإدارة التعليمية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "لوحة الإدارة التعليمية | المشاركة المجتمعية" }, { property: "og:description", content: "لوحة الإدارة التعليمية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: AdminLayout,
 });
 

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authenticated/directorate/reports")({
+  head: () => ({ meta: [{ title: "تقارير الإدارات لدى المديرية | المشاركة المجتمعية" }, { name: "description", content: "تقارير الإدارات لدى المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "تقارير الإدارات لدى المديرية | المشاركة المجتمعية" }, { property: "og:description", content: "تقارير الإدارات لدى المديرية في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   validateSearch: (s: Record<string, unknown>): { district?: string } => (typeof s["district"] === "string" && s["district"] ? { district: s["district"] } : {}),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(districtsQuery), context.queryClient.ensureQueryData(districtReportsQuery)]),
   component: DirReports,

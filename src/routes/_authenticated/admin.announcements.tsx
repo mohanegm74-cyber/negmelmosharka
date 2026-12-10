@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 export const Route = createFileRoute("/_authenticated/admin/announcements")({
+  head: () => ({ meta: [{ title: "إعلانات الإدارة | المشاركة المجتمعية" }, { name: "description", content: "إعلانات الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:title", content: "إعلانات الإدارة | المشاركة المجتمعية" }, { property: "og:description", content: "إعلانات الإدارة في منظومة المشاركة المجتمعية بالمدارس." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(announcementsQuery), context.queryClient.ensureQueryData(schoolsQuery)]),
   component: AnnouncementsPage,
 });
