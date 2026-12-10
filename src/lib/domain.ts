@@ -2,8 +2,17 @@
 
 export const EMAIL_DOMAIN = "cp-abuhammad.app";
 
+/** Converts Arabic-Indic / Persian digits to Latin digits (Arabic keyboards). */
+export function latinDigits(v: string): string {
+  return v.replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+export function normalizePassword(p: string): string {
+  return latinDigits(p).trim();
+}
+
 export function normalizeUsername(u: string): string {
-  return u.trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+  return latinDigits(u).trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
 }
 
 export function usernameToEmail(u: string): string {
@@ -120,3 +129,13 @@ export function needsFollowUp(completion: number, updatedAt: string | null, now 
 }
 
 export const ANNOUNCEMENT_KINDS: Record<string, string> = { announcement: "إعلان", instruction: "تعليمات وتوجيهات", alert: "تنبيه" };
+
+/** Maps auth error messages to Arabic. */
+export function authErrorAr(msg: string): string {
+  const m = msg.toLowerCase();
+  if (m.includes("already")) return "اسم المستخدم مستخدم بالفعل";
+  if (m.includes("pwned") || m.includes("leaked") || m.includes("weak") || m.includes("known")) return "كلمة المرور ضعيفة أو مسرّبة، اختر كلمة أقوى (حروف وأرقام)";
+  if (m.includes("same") || m.includes("different")) return "كلمة المرور الجديدة يجب أن تختلف عن الحالية";
+  if (m.includes("at least") || m.includes("short")) return "كلمة المرور 6 أحرف على الأقل";
+  return msg;
+}

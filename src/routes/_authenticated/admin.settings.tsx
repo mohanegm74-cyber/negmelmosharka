@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { KeyRound, UserCog } from "lucide-react";
 import { updateAdminCredentials } from "@/lib/admin.functions";
 import { useMe } from "@/hooks/use-me";
+import { normalizePassword, normalizeUsername } from "@/lib/domain";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,18 +21,20 @@ function Settings() {
 
   async function saveUser(e: React.FormEvent) {
     e.preventDefault();
+    const u = normalizeUsername(username);
+    if (!u) { toast.error("اسم مستخدم غير صالح (أحرف إنجليزية وأرقام)"); return; }
     try {
-      await updateAdminCredentials({ data: { username } });
-      toast.success("تم تغيير اسم المستخدم. استخدمه في الدخول القادم.");
+      await updateAdminCredentials({ data: { username: u } });
+      toast.success(`تم تغيير اسم المستخدم إلى ${u}. استخدمه في الدخول القادم.`);
       setUsername("");
       qc.invalidateQueries({ queryKey: ["me"] });
     } catch (err) { toast.error((err as Error).message); }
   }
   async function savePw(e: React.FormEvent) {
     e.preventDefault();
-    if (pw !== pw2) { toast.error("كلمتا المرور غير متطابقتين"); return; }
+    if (normalizePassword(pw) !== normalizePassword(pw2)) { toast.error("كلمتا المرور غير متطابقتين"); return; }
     try {
-      await updateAdminCredentials({ data: { password: pw } });
+      await updateAdminCredentials({ data: { password: normalizePassword(pw) } });
       toast.success("تم تغيير كلمة المرور");
       setPw(""); setPw2("");
     } catch (err) { toast.error((err as Error).message); }

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ShieldCheck, School, Loader2, LogIn } from "lucide-react";
 import { toast } from "sonner";
 import { clientFor } from "@/lib/sb";
-import { usernameToEmail } from "@/lib/domain";
+import { normalizePassword, usernameToEmail } from "@/lib/domain";
 import { ensureAdmin } from "@/lib/admin.functions";
 import { fetchMe } from "@/hooks/use-me";
 import { Footer } from "@/components/app/Footer";
@@ -37,7 +37,7 @@ function LoginCard({ kind }: { kind: "admin" | "school" }) {
     const supabase = clientFor(kind);
     try {
       if (isAdmin) await ensureAdmin().catch(() => null);
-      const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password });
+      const { error } = await supabase.auth.signInWithPassword({ email: usernameToEmail(username), password: normalizePassword(password) });
       if (error) {
         toast.error(error.message.includes("banned") ? "هذا الحساب موقوف، تواصل مع الإدارة" : "اسم المستخدم أو كلمة المرور غير صحيحة");
         return;

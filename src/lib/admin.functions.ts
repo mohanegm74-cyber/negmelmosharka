@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { generatePassword, normalizeUsername, usernameToEmail } from "./domain";
+import { authErrorAr, generatePassword, normalizePassword, normalizeUsername, usernameToEmail } from "./domain";
 
 async function assertAdmin(ctx: { supabase: any; userId: string }) {
   const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "admin" });
@@ -92,6 +92,7 @@ export const createSchools = createServerFn({ method: "POST" })
 export const setSchoolPassword = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { schoolId: string; password?: string | undefined }) => {
+    if (d.password) d = { ...d, password: normalizePassword(d.password) };
     if (d.password && d.password.length < 6) throw new Error("كلمة المرور 6 أحرف على الأقل");
     return d;
   })
@@ -102,7 +103,7 @@ export const setSchoolPassword = createServerFn({ method: "POST" })
     if (!s?.user_id) throw new Error("المدرسة غير موجودة");
     const password = data.password || generatePassword();
     const { error } = await sb.auth.admin.updateUserById(s.user_id, { password });
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(authErrorAr(error.message));
     await sb.from("school_credentials").upsert({ school_id: data.schoolId, password, updated_at: new Date().toISOString() });
     return { username: s.username, password };
   });
@@ -142,6 +143,7 @@ export const updateAdminCredentials = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { username?: string; password?: string }) => {
     if (d.username !== undefined && !normalizeUsername(d.username)) throw new Error("اسم مستخدم غير صالح (أحرف إنجليزية وأرقام)");
+    if (d.password !== undefined) d = { ...d, password: normalizePassword(d.password) };
     if (d.password !== undefined && d.password.length < 6) throw new Error("كلمة المرور 6 أحرف على الأقل");
     return d;
   })
@@ -157,7 +159,7 @@ export const updateAdminCredentials = createServerFn({ method: "POST" })
     }
     if (data.password) update.password = data.password;
     const { error } = await sb.auth.admin.updateUserById(context.userId, update);
-    if (error) throw new Error(error.message.includes("already") ? "اسم المستخدم مستخدم بالفعل" : error.message);
+    if (error) throw new Error(authErrorAr(error.message));
     return { ok: true };
   });
 

@@ -23,3 +23,11 @@ describe("domain rules", () => {
     expect(needsFollowUp(90, new Date().toISOString())).toBe(false);
   });
 });
+
+import { normalizePassword } from "@/lib/domain";
+describe("arabic keyboard input", () => {
+  it("accepts Arabic digits in usernames and passwords", () => {
+    expect(usernameToEmail("sch١٢٣")).toBe("sch123@cp-abuhammad.app");
+    expect(normalizePassword(" AB١٢٣٤٥٦ ")).toBe("AB123456");
+  });
+});
