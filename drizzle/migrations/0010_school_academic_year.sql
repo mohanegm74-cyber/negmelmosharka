@@ -1,0 +1,1 @@
+ALTER TABLE public.schools ADD COLUMN academic_year text NOT NULL DEFAULT '';

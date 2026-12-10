@@ -1,6 +1,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/lib/sb";
 import { computeStats, evaluationLabel, needsFollowUp } from "@/lib/domain";
+import type { Achievement } from "@/lib/achievements";
 
 export type ReportSchool = {
   name: string; code: string; stage: string; type: string; principal: string; officer: string;
@@ -11,10 +12,11 @@ export type ReportTotals = {
   schools: number; complete: number; incomplete: number; followUp: number; avgCompletion: number; avgEvaluation: number;
   visits: number; achievements: number; funding: number; beneficiaries: number; submitted: number;
 };
-export type ReportPayload = { totals: ReportTotals; schools: ReportSchool[]; district_name: string; generated_at: string };
+export type ReportAchievement = Achievement & { schools: { name: string }; district_name: string };
+export type ReportPayload = { totals: ReportTotals; schools: ReportSchool[]; district_name: string; generated_at: string; achievement_rows?: ReportAchievement[] };
 
 type SchoolRow = Record<string, unknown> & { id: string; name: string; code: string; stage: string; school_type: string; principal_name: string; officer_name: string; submitted_at: string | null; updated_at: string };
-type AchRow = { school_id: string; funding_amount: number; ben_schools: number; ben_teachers: number; ben_students: number; ben_parents: number };
+type AchRow = Achievement;
 
 /** Builds the summary a district sends up to the directorate (school-level summaries only, no raw school files). */
 export function buildDistrictReport(districtName: string, schools: SchoolRow[], achievements: AchRow[], visits: { school_id: string }[]): ReportPayload {
@@ -44,7 +46,19 @@ export function buildDistrictReport(districtName: string, schools: SchoolRow[], 
     beneficiaries: rows.reduce((t, r) => t + r.beneficiaries, 0),
     submitted: rows.filter((r) => r.submitted).length,
   };
-  return { totals, schools: rows, district_name: districtName, generated_at: new Date().toISOString() };
+  const achievement_rows = achievements.flatMap((a) => {
+    const school = schools.find((s) => s.id === a.school_id);
+    if (!school) return [];
+    // Copy the achievement fields only: never attach the school file or account information.
+    return [{ id: a.id, school_id: a.school_id, supporter_name: a.supporter_name, notice_number: a.notice_number,
+      notice_date: a.notice_date, activity_name: a.activity_name, goal: a.goal,
+      ben_schools: a.ben_schools, ben_teachers: a.ben_teachers, ben_students: a.ben_students, ben_parents: a.ben_parents,
+      funding_amount: a.funding_amount, funder: a.funder, place: a.place, duration: a.duration,
+      start_date: a.start_date, end_date: a.end_date, submitted_at: a.submitted_at,
+      created_at: a.created_at, updated_at: a.updated_at, created_by_name: a.created_by_name,
+      schools: { name: school.name }, district_name: districtName }];
+  });
+  return { totals, schools: rows, district_name: districtName, generated_at: new Date().toISOString(), achievement_rows };
 }
 
 export const TOTAL_LABELS: [keyof ReportTotals, string][] = [

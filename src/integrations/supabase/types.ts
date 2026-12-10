@@ -445,6 +445,7 @@ export type Database = {
       }
       schools: {
         Row: {
+          academic_year: string
           active: boolean
           address: string
           code: string
@@ -471,6 +472,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          academic_year?: string
           active?: boolean
           address?: string
           code: string
@@ -496,6 +498,7 @@ export type Database = {
           username: string
         }
         Update: {
+          academic_year?: string
           active?: boolean
           address?: string
           code?: string

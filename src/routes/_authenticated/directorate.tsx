@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { LayoutDashboard, Building2, FileBarChart, Megaphone, Settings } from "lucide-react";
+import { LayoutDashboard, Building2, FileBarChart, Megaphone, Settings, Trophy } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/app/AppShell";
 import { fetchMe } from "@/hooks/use-me";
 
@@ -16,6 +16,7 @@ const nav: NavItem[] = [
   { to: "/directorate", label: "لوحة التحكم", icon: LayoutDashboard, exact: true },
   { to: "/directorate/districts", label: "الإدارات والحسابات", icon: Building2 },
   { to: "/directorate/reports", label: "تقارير الإدارات", icon: FileBarChart },
+  { to: "/directorate/achievements", label: "إنجازات المشاركة", icon: Trophy },
   { to: "/directorate/announcements", label: "الإعلانات والتعليمات", icon: Megaphone },
   { to: "/directorate/settings", label: "إعدادات المديرية", icon: Settings },
 ];

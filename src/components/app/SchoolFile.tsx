@@ -32,7 +32,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
     if (!dirty.current) return undefined;
     setStatus("saving");
     const t = setTimeout(async () => {
-      const patch: Record<string, unknown> = { data: school.data, progress: stats.completion, updated_by_name: byName };
+      const patch: Record<string, unknown> = { data: school.data, academic_year: school.academic_year ?? "", progress: stats.completion, updated_by_name: byName };
       for (const f of BASIC_FIELDS) patch[f.key] = school[f.key] ?? "";
       const { error } = await supabase.from("schools").update(patch as never).eq("id", schoolId);
       if (error) {
@@ -72,7 +72,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
     qc.invalidateQueries({ queryKey: schoolQuery(schoolId).queryKey });
   }
 
-  const tabs = [{ key: "basic", title: "البيانات الأساسية" }, ...TABS, { key: "achievements", title: "إنجازات المشاركة" }, { key: "eval", title: "نسبة الإنجاز والتقييم" }];
+  const tabs = [{ key: "basic", title: "البيانات الأساسية" }, ...TABS, { key: "achievements", title: "إنجازات المشاركة" }, { key: "settings", title: "إعدادات المدرسة" }, { key: "eval", title: "نسبة الإنجاز والتقييم" }];
 
   return (
     <div className="space-y-4">
@@ -98,7 +98,8 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
           {tabs.map((t, i) => {
             const st = stats.perTab[t.key];
             return (
-              <button
+              <Button
+                variant="ghost"
                 key={t.key}
                 onClick={() => setTab(t.key)}
                 className={`flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-right text-sm transition-colors ${tab === t.key ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}
@@ -106,17 +107,18 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
                 <span className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${tab === t.key ? "bg-primary-foreground/20" : "bg-muted"}`}>{i + 1}</span>
                 <span className="flex-1">{t.title}</span>
                 {st && st.answered === st.total && <Check className="h-4 w-4 text-success" />}
-              </button>
+              </Button>
             );
           })}
         </nav>
 
         <section className="rounded-xl border bg-card p-4 md:p-6">
-          {tab === "basic" && (
+          {(tab === "basic" || tab === "settings") && (
             <div className="space-y-6">
               <div>
                 <h3 className="mb-3 font-bold">بيانات المدرسة</h3>
                 <div className="grid gap-4 md:grid-cols-2">
+                  {tab === "settings" && <Field f={{ key: "academic_year", label: "العام الدراسي" }} value={school.academic_year ?? ""} onChange={(v) => setField("academic_year", v)} />}
                   {BASIC_FIELDS.slice(0, 6).map((f) => <Field key={f.key} f={f} value={school[f.key] ?? ""} onChange={(v) => setField(f.key, v)} />)}
                 </div>
               </div>

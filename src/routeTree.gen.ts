@@ -20,6 +20,7 @@ import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_a
 import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin.reports'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
 import { Route as AuthenticatedDirectorateIndexRouteImport } from './routes/_authenticated/directorate.index'
+import { Route as AuthenticatedDirectorateAchievementsRouteImport } from './routes/_authenticated/directorate.achievements'
 import { Route as AuthenticatedDirectorateAnnouncementsRouteImport } from './routes/_authenticated/directorate.announcements'
 import { Route as AuthenticatedDirectorateDistrictsRouteImport } from './routes/_authenticated/directorate.districts'
 import { Route as AuthenticatedDirectorateReportsRouteImport } from './routes/_authenticated/directorate.reports'
@@ -89,6 +90,12 @@ const AuthenticatedDirectorateIndexRoute =
     path: '/',
     getParentRoute: () => AuthenticatedDirectorateRoute,
   } as any)
+const AuthenticatedDirectorateAchievementsRoute =
+  AuthenticatedDirectorateAchievementsRouteImport.update({
+    id: '/achievements',
+    path: '/achievements',
+    getParentRoute: () => AuthenticatedDirectorateRoute,
+  } as any)
 const AuthenticatedDirectorateAnnouncementsRoute =
   AuthenticatedDirectorateAnnouncementsRouteImport.update({
     id: '/announcements',
@@ -147,6 +154,7 @@ export interface FileRoutesByFullPath {
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/directorate/achievements': typeof AuthenticatedDirectorateAchievementsRoute
   '/directorate/announcements': typeof AuthenticatedDirectorateAnnouncementsRoute
   '/directorate/districts': typeof AuthenticatedDirectorateDistrictsRoute
   '/directorate/reports': typeof AuthenticatedDirectorateReportsRoute
@@ -165,6 +173,7 @@ export interface FileRoutesByTo {
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/directorate/achievements': typeof AuthenticatedDirectorateAchievementsRoute
   '/directorate/announcements': typeof AuthenticatedDirectorateAnnouncementsRoute
   '/directorate/districts': typeof AuthenticatedDirectorateDistrictsRoute
   '/directorate/reports': typeof AuthenticatedDirectorateReportsRoute
@@ -187,6 +196,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/_authenticated/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/_authenticated/directorate/achievements': typeof AuthenticatedDirectorateAchievementsRoute
   '/_authenticated/directorate/announcements': typeof AuthenticatedDirectorateAnnouncementsRoute
   '/_authenticated/directorate/districts': typeof AuthenticatedDirectorateDistrictsRoute
   '/_authenticated/directorate/reports': typeof AuthenticatedDirectorateReportsRoute
@@ -209,6 +219,7 @@ export interface FileRouteTypes {
     | '/admin/announcements'
     | '/admin/reports'
     | '/admin/settings'
+    | '/directorate/achievements'
     | '/directorate/announcements'
     | '/directorate/districts'
     | '/directorate/reports'
@@ -227,6 +238,7 @@ export interface FileRouteTypes {
     | '/admin/announcements'
     | '/admin/reports'
     | '/admin/settings'
+    | '/directorate/achievements'
     | '/directorate/announcements'
     | '/directorate/districts'
     | '/directorate/reports'
@@ -248,6 +260,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/announcements'
     | '/_authenticated/admin/reports'
     | '/_authenticated/admin/settings'
+    | '/_authenticated/directorate/achievements'
     | '/_authenticated/directorate/announcements'
     | '/_authenticated/directorate/districts'
     | '/_authenticated/directorate/reports'
@@ -344,6 +357,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedDirectorateIndexRouteImport
       parentRoute: typeof AuthenticatedDirectorateRoute
     }
+    '/_authenticated/directorate/achievements': {
+      id: '/_authenticated/directorate/achievements'
+      path: '/achievements'
+      fullPath: '/directorate/achievements'
+      preLoaderRoute: typeof AuthenticatedDirectorateAchievementsRouteImport
+      parentRoute: typeof AuthenticatedDirectorateRoute
+    }
     '/_authenticated/directorate/announcements': {
       id: '/_authenticated/directorate/announcements'
       path: '/announcements'
@@ -431,6 +451,7 @@ const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
 interface AuthenticatedDirectorateRouteChildren {
+  AuthenticatedDirectorateAchievementsRoute: typeof AuthenticatedDirectorateAchievementsRoute
   AuthenticatedDirectorateAnnouncementsRoute: typeof AuthenticatedDirectorateAnnouncementsRoute
   AuthenticatedDirectorateDistrictsRoute: typeof AuthenticatedDirectorateDistrictsRoute
   AuthenticatedDirectorateReportsRoute: typeof AuthenticatedDirectorateReportsRoute
@@ -440,6 +461,8 @@ interface AuthenticatedDirectorateRouteChildren {
 
 const AuthenticatedDirectorateRouteChildren: AuthenticatedDirectorateRouteChildren =
   {
+    AuthenticatedDirectorateAchievementsRoute:
+      AuthenticatedDirectorateAchievementsRoute,
     AuthenticatedDirectorateAnnouncementsRoute:
       AuthenticatedDirectorateAnnouncementsRoute,
     AuthenticatedDirectorateDistrictsRoute:

@@ -6,7 +6,7 @@ const d = (v: string | null) => (v ? fmtDate(v) : "");
 const n = (v: unknown) => Number(v ?? 0).toLocaleString("ar-EG");
 
 /** Printable table that mirrors the official "بيان إنجازات المشاركة المجتمعية" form. */
-export function AchievementsTable({ rows, title, showSchool, actions, period }: { rows: (Achievement & { schools?: { name: string } | null })[]; title: string; showSchool?: boolean; actions?: (a: Achievement) => ReactNode; period?: string | undefined }) {
+export function AchievementsTable({ rows, title, showSchool, showDistrict, actions, period }: { rows: (Achievement & { schools?: { name: string } | null; district_name?: string })[]; title: string; showSchool?: boolean; showDistrict?: boolean; actions?: (a: Achievement) => ReactNode; period?: string | undefined }) {
   const th = "border border-foreground/60 p-1.5 font-bold align-middle";
   const td = "border border-foreground/40 p-1.5 align-top";
   const sum = (k: "ben_schools" | "ben_teachers" | "ben_students" | "ben_parents" | "funding_amount") => rows.reduce((s, r) => s + Number(r[k] ?? 0), 0);
@@ -17,6 +17,7 @@ export function AchievementsTable({ rows, title, showSchool, actions, period }: 
         <thead className="bg-muted/60">
           <tr>
             <th className={th} rowSpan={2}>م</th>
+            {showDistrict && <th className={th} rowSpan={2}>الإدارة التعليمية</th>}
             {showSchool && <th className={th} rowSpan={2}>المدرسة</th>}
             <th className={th} rowSpan={2}>اسم جهة الدعم (جمعية – مؤسسة – مشروع)</th>
             <th className={th} rowSpan={2}>رقم الإشعار للجمعية أو الرقم القومي للمشروع</th>
@@ -41,6 +42,7 @@ export function AchievementsTable({ rows, title, showSchool, actions, period }: 
           {rows.map((a, i) => (
             <tr key={a.id}>
               <td className={td}>{i + 1}</td>
+              {showDistrict && <td className={`${td} font-semibold`}>{a.district_name}</td>}
               {showSchool && <td className={`${td} font-semibold`}>{a.schools?.name ?? ""}</td>}
               <td className={td}>{a.supporter_name}</td>
               <td className={td} dir="ltr">{a.notice_number}</td>
@@ -59,7 +61,7 @@ export function AchievementsTable({ rows, title, showSchool, actions, period }: 
           ))}
           {rows.length > 0 && (
             <tr className="bg-muted/60 font-bold">
-              <td className={td} colSpan={showSchool ? 7 : 6}>الإجمالي ({rows.length} نشاط)</td>
+              <td className={td} colSpan={6 + (showSchool ? 1 : 0) + (showDistrict ? 1 : 0)}>الإجمالي ({rows.length} نشاط)</td>
               <td className={td}>{n(sum("ben_schools"))}</td><td className={td}>{n(sum("ben_teachers"))}</td><td className={td}>{n(sum("ben_students"))}</td><td className={td}>{n(sum("ben_parents"))}</td>
               <td className={td}>{n(sum("funding_amount"))}</td>
               <td className={td} colSpan={actions ? 6 : 5}></td>

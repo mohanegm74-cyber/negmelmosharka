@@ -16,7 +16,6 @@ export function SendToDirectorate() {
   const { data: me } = useMe();
   const { data: schools } = useSuspenseQuery(schoolsQuery);
   const { data: visits } = useSuspenseQuery(visitsQuery);
-  const { data: achievements = [] } = useQuery(allAchievementsQuery);
   const { data: district } = useQuery(myDistrictQuery);
   const { data: reports = [] } = useQuery(districtReportsQuery);
   const [title, setTitle] = useState("");
@@ -26,13 +25,19 @@ export function SendToDirectorate() {
   async function send() {
     if (!district) { toast.error("حساب الإدارة غير مرتبط بإدارة تعليمية"); return; }
     setBusy(true);
-    const payload = buildDistrictReport(district.name, schools, achievements, visits);
+    let payload;
+    try {
+      const fresh = await qc.fetchQuery({ ...allAchievementsQuery, staleTime: 0 });
+      payload = buildDistrictReport(district.name, schools, fresh, visits);
+    } catch {
+      setBusy(false); toast.error("تعذر تحميل الإنجازات، لم يُرسل التقرير. حاول مرة أخرى."); return;
+    }
     const { error } = await supabase.from("district_reports").insert({
       district_id: district.id, title: title || `تقرير ${fmtDate(new Date().toISOString())}`, notes, payload: payload as never, sent_by_name: me?.displayName ?? "الإدارة",
     });
     setBusy(false);
     if (error) { toast.error(error.message); return; }
-    toast.success("تم إرسال التقرير والإحصائيات إلى المديرية");
+    toast.success("تم إرسال التقرير والإحصائيات وكشف الإنجازات إلى المديرية");
     setTitle(""); setNotes("");
     qc.invalidateQueries({ queryKey: ["district_reports"] });
   }
