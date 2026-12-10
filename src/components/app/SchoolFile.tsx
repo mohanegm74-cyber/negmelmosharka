@@ -6,6 +6,7 @@ import { supabase } from "@/lib/sb";
 import { BASIC_FIELDS, SCHOOL_TYPES, STAGES, TABS, computeStats, evaluationLabel, type SchoolData } from "@/lib/domain";
 import { fmtDate, logActivity, schoolQuery } from "@/lib/queries";
 import { Attachments } from "./Attachments";
+import { SchoolAchievements } from "./SchoolAchievements";
 import { ProgressBar } from "./StatCard";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -71,7 +72,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
     qc.invalidateQueries({ queryKey: schoolQuery(schoolId).queryKey });
   }
 
-  const tabs = [{ key: "basic", title: "البيانات الأساسية" }, ...TABS, { key: "eval", title: "نسبة الإنجاز والتقييم" }];
+  const tabs = [{ key: "basic", title: "البيانات الأساسية" }, ...TABS, { key: "achievements", title: "إنجازات المشاركة" }, { key: "eval", title: "نسبة الإنجاز والتقييم" }];
 
   return (
     <div className="space-y-4">
@@ -162,6 +163,8 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
               </div>
             );
           })}
+
+          {tab === "achievements" && <SchoolAchievements schoolId={schoolId} schoolName={school.name} byName={byName} mode={mode} />}
 
           {tab === "eval" && (
             <div className="space-y-5">

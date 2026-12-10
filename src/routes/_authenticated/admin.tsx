@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
-import { LayoutDashboard, School, ClipboardCheck, Megaphone, FileBarChart, Settings } from "lucide-react";
+import { LayoutDashboard, School, ClipboardCheck, Megaphone, FileBarChart, Settings, Trophy } from "lucide-react";
 import { AppShell, type NavItem } from "@/components/app/AppShell";
 import { fetchMe } from "@/hooks/use-me";
 
@@ -17,6 +17,7 @@ const nav: NavItem[] = [
   { to: "/admin/schools", label: "المدارس والحسابات", icon: School },
   { to: "/admin/visits", label: "الزيارات والمتابعة", icon: ClipboardCheck },
   { to: "/admin/announcements", label: "الإعلانات والتنبيهات", icon: Megaphone },
+  { to: "/admin/achievements", label: "إنجازات المشاركة", icon: Trophy },
   { to: "/admin/reports", label: "التقارير والتصدير", icon: FileBarChart },
   { to: "/admin/settings", label: "إعدادات الإدارة", icon: Settings },
 ];

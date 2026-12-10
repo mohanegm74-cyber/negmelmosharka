@@ -15,3 +15,4 @@
 - School checklist answers are stored in `schools.data` jsonb keyed by tab keys from `TABS`; completion % is computed by `computeStats` — why: one source of truth for progress on both sides.
 - Browser code imports `supabase` from `@/lib/sb`, which keeps separate admin/school sessions (chosen by URL path) — why: admin and school member can be signed in at once in one browser.
 - School passwords are generated server-side and mirrored in admin-only `school_credentials` — why: admins must always see each school's current password.
+- School achievements (بيان إنجازات المشاركة) are rows in `school_achievements` (one per activity), fields defined once in src/lib/achievements.ts `ACH_FIELDS` — why: admin sheets, Excel and print all share one column definition; they are excluded from checklist completion %.

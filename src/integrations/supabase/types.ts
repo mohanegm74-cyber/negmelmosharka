@@ -114,6 +114,87 @@ export type Database = {
           },
         ]
       }
+      school_achievements: {
+        Row: {
+          activity_name: string
+          ben_parents: number
+          ben_schools: number
+          ben_students: number
+          ben_teachers: number
+          created_at: string
+          created_by_name: string | null
+          duration: string
+          end_date: string | null
+          funder: string
+          funding_amount: number
+          goal: string
+          id: string
+          notice_date: string | null
+          notice_number: string
+          place: string
+          school_id: string
+          start_date: string | null
+          submitted_at: string | null
+          supporter_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_name?: string
+          ben_parents?: number
+          ben_schools?: number
+          ben_students?: number
+          ben_teachers?: number
+          created_at?: string
+          created_by_name?: string | null
+          duration?: string
+          end_date?: string | null
+          funder?: string
+          funding_amount?: number
+          goal?: string
+          id?: string
+          notice_date?: string | null
+          notice_number?: string
+          place?: string
+          school_id: string
+          start_date?: string | null
+          submitted_at?: string | null
+          supporter_name?: string
+          updated_at?: string
+        }
+        Update: {
+          activity_name?: string
+          ben_parents?: number
+          ben_schools?: number
+          ben_students?: number
+          ben_teachers?: number
+          created_at?: string
+          created_by_name?: string | null
+          duration?: string
+          end_date?: string | null
+          funder?: string
+          funding_amount?: number
+          goal?: string
+          id?: string
+          notice_date?: string | null
+          notice_number?: string
+          place?: string
+          school_id?: string
+          start_date?: string | null
+          submitted_at?: string | null
+          supporter_name?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "school_achievements_school_id_fkey"
+            columns: ["school_id"]
+            isOneToOne: false
+            referencedRelation: "schools"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       school_credentials: {
         Row: {
           password: string
