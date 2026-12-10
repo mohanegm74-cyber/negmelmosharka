@@ -29,6 +29,27 @@
       "when": 1796923971930,
       "tag": "0003_school_achievements_policies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796932020963,
+      "tag": "0004_add_directorate_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796932059864,
+      "tag": "0005_districts_hierarchy",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796932103999,
+      "tag": "0006_announcements_default_district",
+      "breakpoints": true
     }
   ]
 }

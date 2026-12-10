@@ -1,0 +1,162 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { authErrorAr, generatePassword, normalizePassword, normalizeUsername, usernameToEmail } from "./domain";
+
+async function admin() {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  return supabaseAdmin;
+}
+
+async function assertDirectorate(ctx: { supabase: any; userId: string }) {
+  const { data, error } = await ctx.supabase.rpc("has_role", { _user_id: ctx.userId, _role: "directorate" });
+  if (error || !data) throw new Error("غير مصرح: هذه العملية للمديرية فقط");
+}
+
+/** Creates the first directorate account (mudiria / MN202612) only when none exists; the user must change it in settings. */
+export const ensureDirectorate = createServerFn({ method: "POST" }).handler(async () => {
+  const sb = await admin();
+  const { count } = await sb.from("user_roles").select("id", { count: "exact", head: true }).eq("role", "directorate");
+  if ((count ?? 0) > 0) return { created: false };
+  const password = "MN202612";
+  const { data, error } = await sb.auth.admin.createUser({
+    email: usernameToEmail("mudiria"),
+    password,
+    email_confirm: true,
+    user_metadata: { display_name: "المديرية", username: "mudiria" },
+  });
+  if (error || !data.user) throw new Error(error?.message ?? "تعذر إنشاء حساب المديرية");
+  await sb.from("user_roles").insert({ user_id: data.user.id, role: "directorate" });
+  return { created: true };
+});
+
+export const createDistrict = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { name: string; username: string; manager_name?: string; head_name?: string }) => {
+    const name = String(d?.name ?? "").trim();
+    const username = normalizeUsername(String(d?.username ?? ""));
+    if (!name) throw new Error("اكتب اسم الإدارة");
+    if (!username) throw new Error("اسم مستخدم غير صالح (أحرف إنجليزية وأرقام)");
+    return { name, username, manager_name: String(d.manager_name ?? "").trim(), head_name: String(d.head_name ?? "").trim() };
+  })
+  .handler(async ({ data, context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    const password = generatePassword();
+    const { data: u, error } = await sb.auth.admin.createUser({
+      email: usernameToEmail(data.username),
+      password,
+      email_confirm: true,
+      user_metadata: { display_name: data.name, username: data.username },
+    });
+    if (error || !u.user) throw new Error(authErrorAr(error?.message ?? "تعذر إنشاء الحساب"));
+    const { data: ins, error: e2 } = await sb.from("districts").insert({
+      name: data.name, username: data.username, user_id: u.user.id, manager_name: data.manager_name, head_name: data.head_name,
+    }).select("id").single();
+    if (e2 || !ins) {
+      await sb.auth.admin.deleteUser(u.user.id);
+      throw new Error(e2?.message ?? "تعذر حفظ الإدارة");
+    }
+    await sb.from("district_credentials").insert({ district_id: ins.id, password });
+    await sb.from("user_roles").insert({ user_id: u.user.id, role: "admin" });
+    return { username: data.username, password };
+  });
+
+export const setDistrictPassword = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { districtId: string; password?: string }) => {
+    const password = d.password ? normalizePassword(d.password) : "";
+    if (password && password.length < 6) throw new Error("كلمة المرور 6 أحرف على الأقل");
+    return { districtId: d.districtId, password };
+  })
+  .handler(async ({ data, context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    const { data: d } = await sb.from("districts").select("user_id, username").eq("id", data.districtId).single();
+    if (!d?.user_id) throw new Error("الإدارة غير موجودة");
+    const password = data.password || generatePassword();
+    const { error } = await sb.auth.admin.updateUserById(d.user_id, { password });
+    if (error) throw new Error(authErrorAr(error.message));
+    await sb.from("district_credentials").upsert({ district_id: data.districtId, password, updated_at: new Date().toISOString() });
+    return { username: d.username, password };
+  });
+
+export const setDistrictUsername = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { districtId: string; username: string }) => {
+    const username = normalizeUsername(d.username ?? "");
+    if (!username) throw new Error("اسم مستخدم غير صالح (أحرف إنجليزية وأرقام)");
+    return { districtId: d.districtId, username };
+  })
+  .handler(async ({ data, context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    const { data: d } = await sb.from("districts").select("user_id").eq("id", data.districtId).single();
+    if (!d?.user_id) throw new Error("الإدارة غير موجودة");
+    const { error } = await sb.auth.admin.updateUserById(d.user_id, { email: usernameToEmail(data.username), email_confirm: true });
+    if (error) throw new Error(authErrorAr(error.message));
+    await sb.from("districts").update({ username: data.username }).eq("id", data.districtId);
+    return { username: data.username };
+  });
+
+export const setDistrictActive = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { districtId: string; active: boolean }) => d)
+  .handler(async ({ data, context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    const { data: d } = await sb.from("districts").update({ active: data.active }).eq("id", data.districtId).select("user_id").single();
+    if (d?.user_id) await sb.auth.admin.updateUserById(d.user_id, { ban_duration: data.active ? "none" : "876000h" });
+    return { ok: true };
+  });
+
+/** Fills stored passwords for districts that have none (e.g. the original admin account). */
+export const fillMissingDistrictPasswords = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    const { data: ds } = await sb.from("districts").select("id, user_id");
+    const { data: creds } = await sb.from("district_credentials").select("district_id");
+    const have = new Set((creds ?? []).map((c: any) => c.district_id));
+    let filled = 0;
+    for (const d of ds ?? []) {
+      if (!d.user_id || have.has(d.id)) continue;
+      const password = generatePassword();
+      const { error } = await sb.auth.admin.updateUserById(d.user_id, { password });
+      if (error) continue;
+      await sb.from("district_credentials").upsert({ district_id: d.id, password, updated_at: new Date().toISOString() });
+      filled++;
+    }
+    return { filled };
+  });
+
+export const updateDirectorateCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { username?: string; password?: string }) => {
+    const out: { username?: string; password?: string } = {};
+    if (d.username !== undefined) {
+      const u = normalizeUsername(d.username);
+      if (!u) throw new Error("اسم مستخدم غير صالح (أحرف إنجليزية وأرقام)");
+      out.username = u;
+    }
+    if (d.password !== undefined) {
+      const p = normalizePassword(d.password);
+      if (p.length < 6) throw new Error("كلمة المرور 6 أحرف على الأقل");
+      out.password = p;
+    }
+    return out;
+  })
+  .handler(async ({ data, context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    const update: { email?: string; password?: string; user_metadata?: Record<string, string>; email_confirm?: boolean } = {};
+    if (data.username) {
+      update.email = usernameToEmail(data.username);
+      update.email_confirm = true;
+      update.user_metadata = { display_name: "المديرية", username: data.username };
+    }
+    if (data.password) update.password = data.password;
+    const { error } = await sb.auth.admin.updateUserById(context.userId, update);
+    if (error) throw new Error(authErrorAr(error.message));
+    return { ok: true };
+  });

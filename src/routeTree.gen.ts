@@ -12,12 +12,18 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedDirectorateRouteImport } from './routes/_authenticated/directorate'
 import { Route as AuthenticatedSchoolRouteImport } from './routes/_authenticated/school'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminAchievementsRouteImport } from './routes/_authenticated/admin.achievements'
 import { Route as AuthenticatedAdminAnnouncementsRouteImport } from './routes/_authenticated/admin.announcements'
 import { Route as AuthenticatedAdminReportsRouteImport } from './routes/_authenticated/admin.reports'
 import { Route as AuthenticatedAdminSettingsRouteImport } from './routes/_authenticated/admin.settings'
+import { Route as AuthenticatedDirectorateIndexRouteImport } from './routes/_authenticated/directorate.index'
+import { Route as AuthenticatedDirectorateAnnouncementsRouteImport } from './routes/_authenticated/directorate.announcements'
+import { Route as AuthenticatedDirectorateDistrictsRouteImport } from './routes/_authenticated/directorate.districts'
+import { Route as AuthenticatedDirectorateReportsRouteImport } from './routes/_authenticated/directorate.reports'
+import { Route as AuthenticatedDirectorateSettingsRouteImport } from './routes/_authenticated/directorate.settings'
 import { Route as AuthenticatedAdminSchoolsIndexRouteImport } from './routes/_authenticated/admin.schools.index'
 import { Route as AuthenticatedAdminSchoolsIdRouteImport } from './routes/_authenticated/admin.schools.$id'
 import { Route as AuthenticatedAdminVisitsIndexRouteImport } from './routes/_authenticated/admin.visits.index'
@@ -37,6 +43,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDirectorateRoute =
+  AuthenticatedDirectorateRouteImport.update({
+    id: '/directorate',
+    path: '/directorate',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedSchoolRoute = AuthenticatedSchoolRouteImport.update({
   id: '/school',
   path: '/school',
@@ -71,6 +83,36 @@ const AuthenticatedAdminSettingsRoute =
     path: '/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedDirectorateIndexRoute =
+  AuthenticatedDirectorateIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedDirectorateRoute,
+  } as any)
+const AuthenticatedDirectorateAnnouncementsRoute =
+  AuthenticatedDirectorateAnnouncementsRouteImport.update({
+    id: '/announcements',
+    path: '/announcements',
+    getParentRoute: () => AuthenticatedDirectorateRoute,
+  } as any)
+const AuthenticatedDirectorateDistrictsRoute =
+  AuthenticatedDirectorateDistrictsRouteImport.update({
+    id: '/districts',
+    path: '/districts',
+    getParentRoute: () => AuthenticatedDirectorateRoute,
+  } as any)
+const AuthenticatedDirectorateReportsRoute =
+  AuthenticatedDirectorateReportsRouteImport.update({
+    id: '/reports',
+    path: '/reports',
+    getParentRoute: () => AuthenticatedDirectorateRoute,
+  } as any)
+const AuthenticatedDirectorateSettingsRoute =
+  AuthenticatedDirectorateSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AuthenticatedDirectorateRoute,
+  } as any)
 const AuthenticatedAdminSchoolsIndexRoute =
   AuthenticatedAdminSchoolsIndexRouteImport.update({
     id: '/schools/',
@@ -99,12 +141,18 @@ const AuthenticatedAdminVisitsVisitIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/directorate': typeof AuthenticatedDirectorateRouteWithChildren
   '/school': typeof AuthenticatedSchoolRoute
   '/admin/achievements': typeof AuthenticatedAdminAchievementsRoute
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/directorate/announcements': typeof AuthenticatedDirectorateAnnouncementsRoute
+  '/directorate/districts': typeof AuthenticatedDirectorateDistrictsRoute
+  '/directorate/reports': typeof AuthenticatedDirectorateReportsRoute
+  '/directorate/settings': typeof AuthenticatedDirectorateSettingsRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
+  '/directorate/': typeof AuthenticatedDirectorateIndexRoute
   '/admin/schools/$id': typeof AuthenticatedAdminSchoolsIdRoute
   '/admin/visits/$visitId': typeof AuthenticatedAdminVisitsVisitIdRoute
   '/admin/schools/': typeof AuthenticatedAdminSchoolsIndexRoute
@@ -117,7 +165,12 @@ export interface FileRoutesByTo {
   '/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/directorate/announcements': typeof AuthenticatedDirectorateAnnouncementsRoute
+  '/directorate/districts': typeof AuthenticatedDirectorateDistrictsRoute
+  '/directorate/reports': typeof AuthenticatedDirectorateReportsRoute
+  '/directorate/settings': typeof AuthenticatedDirectorateSettingsRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
+  '/directorate': typeof AuthenticatedDirectorateIndexRoute
   '/admin/schools/$id': typeof AuthenticatedAdminSchoolsIdRoute
   '/admin/visits/$visitId': typeof AuthenticatedAdminVisitsVisitIdRoute
   '/admin/schools': typeof AuthenticatedAdminSchoolsIndexRoute
@@ -128,12 +181,18 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/directorate': typeof AuthenticatedDirectorateRouteWithChildren
   '/_authenticated/school': typeof AuthenticatedSchoolRoute
   '/_authenticated/admin/achievements': typeof AuthenticatedAdminAchievementsRoute
   '/_authenticated/admin/announcements': typeof AuthenticatedAdminAnnouncementsRoute
   '/_authenticated/admin/reports': typeof AuthenticatedAdminReportsRoute
   '/_authenticated/admin/settings': typeof AuthenticatedAdminSettingsRoute
+  '/_authenticated/directorate/announcements': typeof AuthenticatedDirectorateAnnouncementsRoute
+  '/_authenticated/directorate/districts': typeof AuthenticatedDirectorateDistrictsRoute
+  '/_authenticated/directorate/reports': typeof AuthenticatedDirectorateReportsRoute
+  '/_authenticated/directorate/settings': typeof AuthenticatedDirectorateSettingsRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
+  '/_authenticated/directorate/': typeof AuthenticatedDirectorateIndexRoute
   '/_authenticated/admin/schools/$id': typeof AuthenticatedAdminSchoolsIdRoute
   '/_authenticated/admin/visits/$visitId': typeof AuthenticatedAdminVisitsVisitIdRoute
   '/_authenticated/admin/schools/': typeof AuthenticatedAdminSchoolsIndexRoute
@@ -144,12 +203,18 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
+    | '/directorate'
     | '/school'
     | '/admin/achievements'
     | '/admin/announcements'
     | '/admin/reports'
     | '/admin/settings'
+    | '/directorate/announcements'
+    | '/directorate/districts'
+    | '/directorate/reports'
+    | '/directorate/settings'
     | '/admin/'
+    | '/directorate/'
     | '/admin/schools/$id'
     | '/admin/visits/$visitId'
     | '/admin/schools/'
@@ -162,7 +227,12 @@ export interface FileRouteTypes {
     | '/admin/announcements'
     | '/admin/reports'
     | '/admin/settings'
+    | '/directorate/announcements'
+    | '/directorate/districts'
+    | '/directorate/reports'
+    | '/directorate/settings'
     | '/admin'
+    | '/directorate'
     | '/admin/schools/$id'
     | '/admin/visits/$visitId'
     | '/admin/schools'
@@ -172,12 +242,18 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/_authenticated/admin'
+    | '/_authenticated/directorate'
     | '/_authenticated/school'
     | '/_authenticated/admin/achievements'
     | '/_authenticated/admin/announcements'
     | '/_authenticated/admin/reports'
     | '/_authenticated/admin/settings'
+    | '/_authenticated/directorate/announcements'
+    | '/_authenticated/directorate/districts'
+    | '/_authenticated/directorate/reports'
+    | '/_authenticated/directorate/settings'
     | '/_authenticated/admin/'
+    | '/_authenticated/directorate/'
     | '/_authenticated/admin/schools/$id'
     | '/_authenticated/admin/visits/$visitId'
     | '/_authenticated/admin/schools/'
@@ -210,6 +286,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/directorate': {
+      id: '/_authenticated/directorate'
+      path: '/directorate'
+      fullPath: '/directorate'
+      preLoaderRoute: typeof AuthenticatedDirectorateRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/school': {
@@ -253,6 +336,41 @@ declare module '@tanstack/react-router' {
       fullPath: '/admin/settings'
       preLoaderRoute: typeof AuthenticatedAdminSettingsRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/directorate/': {
+      id: '/_authenticated/directorate/'
+      path: '/'
+      fullPath: '/directorate/'
+      preLoaderRoute: typeof AuthenticatedDirectorateIndexRouteImport
+      parentRoute: typeof AuthenticatedDirectorateRoute
+    }
+    '/_authenticated/directorate/announcements': {
+      id: '/_authenticated/directorate/announcements'
+      path: '/announcements'
+      fullPath: '/directorate/announcements'
+      preLoaderRoute: typeof AuthenticatedDirectorateAnnouncementsRouteImport
+      parentRoute: typeof AuthenticatedDirectorateRoute
+    }
+    '/_authenticated/directorate/districts': {
+      id: '/_authenticated/directorate/districts'
+      path: '/districts'
+      fullPath: '/directorate/districts'
+      preLoaderRoute: typeof AuthenticatedDirectorateDistrictsRouteImport
+      parentRoute: typeof AuthenticatedDirectorateRoute
+    }
+    '/_authenticated/directorate/reports': {
+      id: '/_authenticated/directorate/reports'
+      path: '/reports'
+      fullPath: '/directorate/reports'
+      preLoaderRoute: typeof AuthenticatedDirectorateReportsRouteImport
+      parentRoute: typeof AuthenticatedDirectorateRoute
+    }
+    '/_authenticated/directorate/settings': {
+      id: '/_authenticated/directorate/settings'
+      path: '/settings'
+      fullPath: '/directorate/settings'
+      preLoaderRoute: typeof AuthenticatedDirectorateSettingsRouteImport
+      parentRoute: typeof AuthenticatedDirectorateRoute
     }
     '/_authenticated/admin/schools/': {
       id: '/_authenticated/admin/schools/'
@@ -312,13 +430,40 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
 const AuthenticatedAdminRouteWithChildren =
   AuthenticatedAdminRoute._addFileChildren(AuthenticatedAdminRouteChildren)
 
+interface AuthenticatedDirectorateRouteChildren {
+  AuthenticatedDirectorateAnnouncementsRoute: typeof AuthenticatedDirectorateAnnouncementsRoute
+  AuthenticatedDirectorateDistrictsRoute: typeof AuthenticatedDirectorateDistrictsRoute
+  AuthenticatedDirectorateReportsRoute: typeof AuthenticatedDirectorateReportsRoute
+  AuthenticatedDirectorateSettingsRoute: typeof AuthenticatedDirectorateSettingsRoute
+  AuthenticatedDirectorateIndexRoute: typeof AuthenticatedDirectorateIndexRoute
+}
+
+const AuthenticatedDirectorateRouteChildren: AuthenticatedDirectorateRouteChildren =
+  {
+    AuthenticatedDirectorateAnnouncementsRoute:
+      AuthenticatedDirectorateAnnouncementsRoute,
+    AuthenticatedDirectorateDistrictsRoute:
+      AuthenticatedDirectorateDistrictsRoute,
+    AuthenticatedDirectorateReportsRoute: AuthenticatedDirectorateReportsRoute,
+    AuthenticatedDirectorateSettingsRoute:
+      AuthenticatedDirectorateSettingsRoute,
+    AuthenticatedDirectorateIndexRoute: AuthenticatedDirectorateIndexRoute,
+  }
+
+const AuthenticatedDirectorateRouteWithChildren =
+  AuthenticatedDirectorateRoute._addFileChildren(
+    AuthenticatedDirectorateRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedDirectorateRoute: typeof AuthenticatedDirectorateRouteWithChildren
   AuthenticatedSchoolRoute: typeof AuthenticatedSchoolRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedDirectorateRoute: AuthenticatedDirectorateRouteWithChildren,
   AuthenticatedSchoolRoute: AuthenticatedSchoolRoute,
 }
 

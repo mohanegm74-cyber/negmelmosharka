@@ -6,6 +6,7 @@ import { fmtDate, schoolsQuery, visitsQuery } from "@/lib/queries";
 import { BASIC_FIELDS, TABS, VISIT_ITEMS, computeStats, evaluationLabel } from "@/lib/domain";
 import { exportExcel } from "@/lib/excel";
 import { Button } from "@/components/ui/button";
+import { SendToDirectorate } from "@/components/app/SendToDirectorate";
 
 export const Route = createFileRoute("/_authenticated/admin/reports")({
   loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(schoolsQuery), context.queryClient.ensureQueryData(visitsQuery)]),
@@ -62,6 +63,7 @@ function Reports() {
 
   return (
     <div className="space-y-4">
+      <SendToDirectorate />
       <div className="no-print flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4">
         <select className="h-9 rounded-md border bg-background px-3 text-sm" value={type} onChange={(e) => setType(e.target.value as keyof typeof TYPES)}>
           {Object.entries(TYPES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}

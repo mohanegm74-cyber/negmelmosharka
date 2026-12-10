@@ -5,7 +5,9 @@ import { KeyRound, UserCog } from "lucide-react";
 import { updateAdminCredentials } from "@/lib/admin.functions";
 import { useMe } from "@/hooks/use-me";
 import { normalizePassword, normalizeUsername } from "@/lib/domain";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { supabase } from "@/lib/sb";
+import { myDistrictQuery } from "@/lib/hierarchy";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,7 +43,9 @@ function Settings() {
   }
 
   return (
-    <div className="grid max-w-4xl gap-5 md:grid-cols-2">
+    <div className="max-w-4xl space-y-5">
+    <DistrictInfo />
+    <div className="grid gap-5 md:grid-cols-2">
       <form onSubmit={saveUser} className="space-y-3 rounded-xl border bg-card p-5">
         <h3 className="flex items-center gap-2 font-bold"><UserCog className="h-5 w-5 text-primary" /> اسم المستخدم</h3>
         <p className="text-sm text-muted-foreground">الحالي: <span className="font-mono" dir="ltr">{me?.username}</span></p>
@@ -55,5 +59,34 @@ function Settings() {
         <Button type="submit">تغيير كلمة المرور</Button>
       </form>
     </div>
+    </div>
+  );
+}
+
+const DISTRICT_FIELDS = [
+  ["manager_name", "مدير عام الإدارة"],
+  ["head_name", "رئيس قسم المشاركة المجتمعية"],
+  ["followup_manager_name", "مدير إدارة المتابعة"],
+  ["phone", "هاتف الإدارة"],
+  ["address", "عنوان الإدارة"],
+] as const;
+
+function DistrictInfo() {
+  const qc = useQueryClient();
+  const { data: d } = useQuery(myDistrictQuery);
+  if (!d) return null;
+  async function save(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const upd = Object.fromEntries(DISTRICT_FIELDS.map(([k]) => [k, String(fd.get(k) ?? "").trim()])) as { manager_name: string };
+    const { error } = await supabase.from("districts").update(upd).eq("id", d!.id);
+    if (error) toast.error(error.message); else { toast.success("تم حفظ بيانات الإدارة"); qc.invalidateQueries({ queryKey: ["my_district"] }); }
+  }
+  return (
+    <form key={d.updated_at} onSubmit={save} className="grid gap-3 rounded-xl border bg-card p-5 md:grid-cols-2">
+      <h3 className="font-bold md:col-span-2">البيانات الوظيفية والإدارية – {d.name}</h3>
+      {DISTRICT_FIELDS.map(([k, l]) => <div key={k} className="space-y-1"><Label>{l}</Label><Input name={k} defaultValue={String(d[k] ?? "")} /></div>)}
+      <div className="md:col-span-2"><Button type="submit">حفظ البيانات</Button></div>
+    </form>
   );
 }

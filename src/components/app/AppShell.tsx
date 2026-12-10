@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean };
 
-export function AppShell({ nav, title, subtitle, children }: { nav: NavItem[]; title: string; subtitle?: string; children: ReactNode }) {
+export function AppShell({ nav, title, subtitle, org = "إدارة أبو حماد التعليمية", children }: { nav: NavItem[]; title: string; subtitle?: string; org?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const qc = useQueryClient();
@@ -22,7 +22,7 @@ export function AppShell({ nav, title, subtitle, children }: { nav: NavItem[]; t
   const sidebar = (
     <div className="flex h-full flex-col">
       <div className="border-b border-sidebar-border px-5 py-5">
-        <p className="text-xs text-sidebar-foreground/70">إدارة أبو حماد التعليمية</p>
+        <p className="text-xs text-sidebar-foreground/70">{org}</p>
         <p className="font-display text-lg font-bold text-sidebar-primary">المشاركة المجتمعية</p>
       </div>
       <nav className="flex-1 space-y-1 p-3">

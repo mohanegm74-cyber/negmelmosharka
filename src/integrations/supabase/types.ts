@@ -51,6 +51,7 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          district_id: string | null
           id: string
           kind: string
           target_all: boolean
@@ -62,6 +63,7 @@ export type Database = {
         Insert: {
           body?: string
           created_at?: string
+          district_id?: string | null
           id?: string
           kind?: string
           target_all?: boolean
@@ -72,12 +74,201 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          district_id?: string | null
           id?: string
           kind?: string
           target_all?: boolean
           target_school_ids?: string[]
           title?: string
           updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "announcements_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      directorate_announcements: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          kind: string
+          target_all: boolean
+          target_district_ids: string[]
+          title: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          target_all?: boolean
+          target_district_ids?: string[]
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          target_all?: boolean
+          target_district_ids?: string[]
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      directorate_settings: {
+        Row: {
+          address: string
+          department_head_name: string
+          directorate_name: string
+          general_manager_name: string
+          id: number
+          phone: string
+          undersecretary_name: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          department_head_name?: string
+          directorate_name?: string
+          general_manager_name?: string
+          id?: number
+          phone?: string
+          undersecretary_name?: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string
+          department_head_name?: string
+          directorate_name?: string
+          general_manager_name?: string
+          id?: number
+          phone?: string
+          undersecretary_name?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      district_credentials: {
+        Row: {
+          district_id: string
+          password: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          district_id: string
+          password: string
+          updated_at?: string
+        }
+        Update: {
+          district_id?: string
+          password?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "district_credentials_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: true
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      district_reports: {
+        Row: {
+          created_at: string
+          district_id: string
+          id: string
+          notes: string
+          payload: NonNullable<Json>
+          sent_by_name: string | null
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          district_id: string
+          id?: string
+          notes?: string
+          payload?: NonNullable<Json>
+          sent_by_name?: string | null
+          title?: string
+        }
+        Update: {
+          created_at?: string
+          district_id?: string
+          id?: string
+          notes?: string
+          payload?: NonNullable<Json>
+          sent_by_name?: string | null
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "district_reports_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      districts: {
+        Row: {
+          active: boolean
+          address: string
+          created_at: string
+          followup_manager_name: string
+          head_name: string
+          id: string
+          manager_name: string
+          name: string
+          phone: string
+          updated_at: string
+          user_id: string | null
+          username: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          address?: string
+          created_at?: string
+          followup_manager_name?: string
+          head_name?: string
+          id?: string
+          manager_name?: string
+          name: string
+          phone?: string
+          updated_at?: string
+          user_id?: string | null
+          username: string
+        }
+        Update: {
+          active?: boolean
+          address?: string
+          created_at?: string
+          followup_manager_name?: string
+          head_name?: string
+          id?: string
+          manager_name?: string
+          name?: string
+          phone?: string
+          updated_at?: string
+          user_id?: string | null
+          username?: string
         }
         Relationships: []
       }
@@ -229,6 +420,7 @@ export type Database = {
           code: string
           created_at: string
           data: NonNullable<Json>
+          district_id: string | null
           id: string
           name: string
           officer_address: string
@@ -254,6 +446,7 @@ export type Database = {
           code: string
           created_at?: string
           data?: NonNullable<Json>
+          district_id?: string | null
           id?: string
           name: string
           officer_address?: string
@@ -278,6 +471,7 @@ export type Database = {
           code?: string
           created_at?: string
           data?: NonNullable<Json>
+          district_id?: string | null
           id?: string
           name?: string
           officer_address?: string
@@ -296,7 +490,15 @@ export type Database = {
           user_id?: string | null
           username?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "schools_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -386,10 +588,11 @@ export type Database = {
         }
         Returns: boolean
       }
+      my_district_id: { Args: Record<PropertyKey, never>; Returns: string }
       my_school_id: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
-      app_role: "admin" | "school"
+      app_role: "admin" | "school" | "directorate"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -517,7 +720,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "school"],
+      app_role: ["admin", "school", "directorate"],
     },
   },
 } as const

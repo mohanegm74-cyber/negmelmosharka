@@ -1,0 +1,1 @@
+ALTER TABLE public.announcements ALTER COLUMN district_id SET DEFAULT public.my_district_id();

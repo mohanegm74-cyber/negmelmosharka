@@ -1,0 +1,111 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { Building2, KeyRound, Download, Power, UserCog } from "lucide-react";
+import { createDistrict, fillMissingDistrictPasswords, setDistrictActive, setDistrictPassword, setDistrictUsername } from "@/lib/directorate.functions";
+import { districtCredsQuery, districtsQuery } from "@/lib/hierarchy";
+import { supabase } from "@/lib/sb";
+import { exportExcel } from "@/lib/excel";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+
+export const Route = createFileRoute("/_authenticated/directorate/districts")({
+  loader: ({ context }) => Promise.all([context.queryClient.ensureQueryData(districtsQuery), context.queryClient.ensureQueryData(districtCredsQuery)]),
+  component: Districts,
+});
+
+function Districts() {
+  const qc = useQueryClient();
+  const { data: districts } = useSuspenseQuery(districtsQuery);
+  const { data: creds } = useSuspenseQuery(districtCredsQuery);
+  const create = useServerFn(createDistrict);
+  const setPw = useServerFn(setDistrictPassword);
+  const setUser = useServerFn(setDistrictUsername);
+  const setActive = useServerFn(setDistrictActive);
+  const fill = useServerFn(fillMissingDistrictPasswords);
+  const [f, setF] = useState({ name: "", username: "", manager_name: "", head_name: "" });
+  const [busy, setBusy] = useState(false);
+  const refresh = () => { qc.invalidateQueries({ queryKey: ["districts"] }); qc.invalidateQueries({ queryKey: ["district_credentials"] }); };
+
+  useEffect(() => {
+    if (districts.some((d) => !creds[d.id])) fill().then((r) => { if (r.filled) refresh(); }).catch(() => null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  async function add(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    try {
+      const r = await create({ data: f });
+      toast.success(`تمت إضافة الإدارة. المستخدم: ${r.username} • كلمة المرور: ${r.password}`, { duration: 15000 });
+      setF({ name: "", username: "", manager_name: "", head_name: "" });
+      refresh();
+    } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
+  }
+  async function resetPw(id: string) {
+    const manual = prompt("اكتب كلمة مرور جديدة، أو اتركها فارغة لتوليد كلمة تلقائيًا:") ;
+    if (manual === null) return;
+    try { const r = await setPw({ data: { districtId: id, password: manual } }); toast.success(`كلمة المرور الجديدة: ${r.password}`, { duration: 15000 }); refresh(); }
+    catch (err) { toast.error((err as Error).message); }
+  }
+  async function changeUser(id: string, cur: string) {
+    const u = prompt("اسم المستخدم الجديد (أحرف إنجليزية وأرقام):", cur);
+    if (!u) return;
+    try { const r = await setUser({ data: { districtId: id, username: u } }); toast.success(`اسم المستخدم الجديد: ${r.username}`); refresh(); }
+    catch (err) { toast.error((err as Error).message); }
+  }
+  async function toggle(id: string, active: boolean) {
+    if (!confirm(active ? "تفعيل حساب الإدارة؟" : "إيقاف حساب الإدارة؟ لن تتمكن من الدخول.")) return;
+    await setActive({ data: { districtId: id, active } });
+    refresh();
+  }
+  async function saveField(id: string, key: "name" | "manager_name" | "head_name" | "phone", value: string) {
+    const { error } = await supabase.from("districts").update({ [key]: value } as { name: string }).eq("id", id);
+    if (error) toast.error(error.message); else { toast.success("تم الحفظ"); refresh(); }
+  }
+
+  return (
+    <div className="space-y-5">
+      <form onSubmit={add} className="grid gap-3 rounded-xl border bg-card p-5 md:grid-cols-5">
+        <h3 className="flex items-center gap-2 font-bold md:col-span-5"><Building2 className="h-5 w-5 text-primary" /> إضافة إدارة تعليمية</h3>
+        <div className="space-y-1"><Label>اسم الإدارة</Label><Input required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} /></div>
+        <div className="space-y-1"><Label>اسم المستخدم (إنجليزي)</Label><Input dir="ltr" required value={f.username} onChange={(e) => setF({ ...f, username: e.target.value })} /></div>
+        <div className="space-y-1"><Label>مدير عام الإدارة</Label><Input value={f.manager_name} onChange={(e) => setF({ ...f, manager_name: e.target.value })} /></div>
+        <div className="space-y-1"><Label>رئيس قسم المشاركة</Label><Input value={f.head_name} onChange={(e) => setF({ ...f, head_name: e.target.value })} /></div>
+        <div className="flex items-end"><Button type="submit" className="w-full" disabled={busy}>إضافة وتوليد كلمة المرور</Button></div>
+      </form>
+
+      <div className="flex justify-end">
+        <Button variant="secondary" onClick={() => exportExcel(districts.map((d) => ({ "الإدارة": d.name, "اسم المستخدم": d.username, "كلمة المرور": creds[d.id] ?? "", "مدير الإدارة": d.manager_name, "رئيس القسم": d.head_name, "الحالة": d.active ? "مفعّل" : "موقوف" })), "حسابات الإدارات")}><Download className="h-4 w-4" /> تصدير الحسابات Excel</Button>
+      </div>
+
+      <div className="overflow-x-auto rounded-xl border bg-card">
+        <table className="w-full text-sm">
+          <thead className="bg-muted"><tr>{["الإدارة", "مدير عام الإدارة", "رئيس القسم", "اسم المستخدم", "كلمة المرور", "الحالة", "إجراءات"].map((h) => <th key={h} className="p-3 text-right">{h}</th>)}</tr></thead>
+          <tbody>
+            {districts.map((d) => (
+              <tr key={d.id} className="border-t">
+                <td className="p-2"><Input defaultValue={d.name} onBlur={(e) => e.target.value !== d.name && saveField(d.id, "name", e.target.value)} /></td>
+                <td className="p-2"><Input defaultValue={d.manager_name} onBlur={(e) => e.target.value !== d.manager_name && saveField(d.id, "manager_name", e.target.value)} /></td>
+                <td className="p-2"><Input defaultValue={d.head_name} onBlur={(e) => e.target.value !== d.head_name && saveField(d.id, "head_name", e.target.value)} /></td>
+                <td className="p-2 font-mono" dir="ltr">{d.username}</td>
+                <td className="p-2 font-mono" dir="ltr">{creds[d.id] ?? "—"}</td>
+                <td className="p-2">{d.active ? <span className="text-success">مفعّل</span> : <span className="text-destructive">موقوف</span>}</td>
+                <td className="p-2">
+                  <div className="flex gap-1">
+                    <Button size="sm" variant="ghost" title="تغيير/إعادة تعيين كلمة المرور" onClick={() => resetPw(d.id)}><KeyRound className="h-4 w-4" /></Button>
+                    <Button size="sm" variant="ghost" title="تغيير اسم المستخدم" onClick={() => changeUser(d.id, d.username)}><UserCog className="h-4 w-4" /></Button>
+                    <Button size="sm" variant="ghost" title={d.active ? "إيقاف" : "تفعيل"} onClick={() => toggle(d.id, !d.active)}><Power className="h-4 w-4" /></Button>
+                  </div>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

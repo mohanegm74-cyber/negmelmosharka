@@ -7,6 +7,18 @@ async function assertAdmin(ctx: { supabase: any; userId: string }) {
   if (error || !data) throw new Error("غير مصرح: هذه العملية للمدير فقط");
 }
 
+async function myDistrictId(sb: any, userId: string): Promise<string> {
+  const { data } = await sb.from("districts").select("id, active").eq("user_id", userId).maybeSingle();
+  if (!data?.id || !data.active) throw new Error("حساب الإدارة غير مرتبط بإدارة تعليمية فعّالة");
+  return data.id as string;
+}
+
+async function assertSchoolInDistrict(sb: any, userId: string, schoolId: string) {
+  const did = await myDistrictId(sb, userId);
+  const { data } = await sb.from("schools").select("district_id").eq("id", schoolId).maybeSingle();
+  if (!data || data.district_id !== did) throw new Error("هذه المدرسة لا تتبع إدارتك");
+}
+
 async function admin() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   return supabaseAdmin;
@@ -48,6 +60,7 @@ export const createSchools = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const sb = await admin();
+    const districtId = await myDistrictId(sb, context.userId);
     const results: { name: string; username: string; password: string; ok: boolean; error?: string }[] = [];
     for (const s of data.schools) {
       const name = String(s.name ?? "").trim();
@@ -75,6 +88,7 @@ export const createSchools = createServerFn({ method: "POST" })
         principal_name: s.principal_name ?? "",
         phone: s.phone ?? "",
         user_id: u.user.id,
+        district_id: districtId,
         updated_by_name: "الإدارة",
       }).select("id").single();
       if (e2) {
@@ -99,6 +113,7 @@ export const setSchoolPassword = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const sb = await admin();
+    await assertSchoolInDistrict(sb, context.userId, data.schoolId);
     const { data: s } = await sb.from("schools").select("user_id, username").eq("id", data.schoolId).single();
     if (!s?.user_id) throw new Error("المدرسة غير موجودة");
     const password = data.password || generatePassword();
@@ -114,6 +129,7 @@ export const setSchoolActive = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const sb = await admin();
+    await assertSchoolInDistrict(sb, context.userId, data.schoolId);
     const { data: s } = await sb.from("schools").update({ active: data.active }).eq("id", data.schoolId).select("user_id").single();
     if (s?.user_id) await sb.auth.admin.updateUserById(s.user_id, { ban_duration: data.active ? "none" : "876000h" });
     return { ok: true };
@@ -125,6 +141,7 @@ export const deleteSchool = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     await assertAdmin(context);
     const sb = await admin();
+    await assertSchoolInDistrict(sb, context.userId, data.schoolId);
     const { data: s } = await sb.from("schools").select("user_id").eq("id", data.schoolId).single();
     const { data: files } = await sb.storage.from("attachments").list(data.schoolId, { limit: 1000 });
     if (files) {
@@ -160,6 +177,7 @@ export const updateAdminCredentials = createServerFn({ method: "POST" })
     if (data.password) update.password = data.password;
     const { error } = await sb.auth.admin.updateUserById(context.userId, update);
     if (error) throw new Error(authErrorAr(error.message));
+    if (data.username) await sb.from("districts").update({ username: normalizeUsername(data.username) }).eq("user_id", context.userId);
     return { ok: true };
   });
 
@@ -169,7 +187,8 @@ export const fillMissingPasswords = createServerFn({ method: "POST" })
   .handler(async ({ context }) => {
     await assertAdmin(context);
     const sb = await admin();
-    const { data: schools } = await sb.from("schools").select("id, user_id");
+    const districtId = await myDistrictId(sb, context.userId);
+    const { data: schools } = await sb.from("schools").select("id, user_id").eq("district_id", districtId);
     const { data: creds } = await sb.from("school_credentials").select("school_id");
     const have = new Set((creds ?? []).map((c: any) => c.school_id));
     let filled = 0;

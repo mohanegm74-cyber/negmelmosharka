@@ -5,12 +5,14 @@ import { supabase as baseClient } from "@/lib/sb";
 import { brokeredPreviewStorage } from "@/integrations/supabase/previewAuthStorage";
 
 /** Two independent sessions (admin / school) so both can be signed in from the same browser. */
-export type Portal = "admin" | "school";
+export type Portal = "admin" | "school" | "directorate";
 type C = SupabaseClient<Database>;
 const clients: Partial<Record<Portal, C>> = {};
 
 export function portalFor(path: string): Portal {
-  return path.startsWith("/school") ? "school" : "admin";
+  if (path.startsWith("/school")) return "school";
+  if (path.startsWith("/directorate")) return "directorate";
+  return "admin";
 }
 
 export function clientFor(portal: Portal): C {

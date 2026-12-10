@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/sb";
 import { announcementsQuery, fmtDate, schoolsQuery } from "@/lib/queries";
 import { ANNOUNCEMENT_KINDS } from "@/lib/domain";
+import { dirAnnouncementsQuery } from "@/lib/hierarchy";
+import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,6 +25,7 @@ function AnnouncementsPage() {
   const qc = useQueryClient();
   const { data: list } = useSuspenseQuery(announcementsQuery);
   const { data: schools } = useSuspenseQuery(schoolsQuery);
+  const { data: fromDir = [] } = useQuery(dirAnnouncementsQuery);
   const [f, setF] = useState(empty);
   const refresh = () => qc.invalidateQueries({ queryKey: ["announcements"] });
 
@@ -75,6 +78,20 @@ function AnnouncementsPage() {
         <Button type="button" variant="secondary" className="w-full" onClick={alertIncomplete}><BellRing className="h-4 w-4" /> تنبيه المدارس ذات البيانات الناقصة</Button>
       </form>
       <div className="space-y-3">
+        {fromDir.length > 0 && (
+          <div className="space-y-2 rounded-xl border border-gold/40 bg-accent/30 p-4">
+            <h3 className="font-bold">تعليمات وإعلانات واردة من المديرية</h3>
+            {fromDir.map((a) => (
+              <div key={a.id} className="rounded-lg border bg-card p-3">
+                <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{KINDS[a.kind] ?? a.kind}</span>
+                <h4 className="mt-1 font-bold">{a.title}</h4>
+                <p className="whitespace-pre-wrap text-sm">{a.body}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{fmtDate(a.created_at, true)}</p>
+              </div>
+            ))}
+          </div>
+        )}
+        <h3 className="font-bold">إعلانات الإدارة للمدارس</h3>
         {list.length === 0 && <p className="rounded-xl border bg-card p-8 text-center text-muted-foreground">لا توجد إعلانات</p>}
         {list.map((a) => (
           <div key={a.id} className="rounded-xl border bg-card p-4">

@@ -16,3 +16,6 @@
 - Browser code imports `supabase` from `@/lib/sb`, which keeps separate admin/school sessions (chosen by URL path) — why: admin and school member can be signed in at once in one browser.
 - School passwords are generated server-side and mirrored in admin-only `school_credentials` — why: admins must always see each school's current password.
 - School achievements (بيان إنجازات المشاركة) are rows in `school_achievements` (one per activity), fields defined once in src/lib/achievements.ts `ACH_FIELDS` — why: admin sheets, Excel and print all share one column definition; they are excluded from checklist completion %.
+- Three levels: school -> district (role `admin`, row in `districts`, scoped by `my_district_id()`) -> directorate (role `directorate`) — why: each district sees only its schools.
+- The directorate never reads school tables; it sees only `district_reports` snapshots (built by `buildDistrictReport` in src/lib/hierarchy.ts) that districts send — why: data flows school → district → directorate.
+- District accounts are created by directorate server functions (src/lib/directorate.functions.ts) and passwords mirrored in directorate-only `district_credentials` — why: the directorate manages district logins.
