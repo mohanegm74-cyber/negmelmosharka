@@ -20,11 +20,7 @@ export const Route = createFileRoute("/_authenticated/directorate/settings")({
   component: DirSettings,
 });
 
-const FIELDS = [
-  ...OFFICIAL_FIELDS,
-  ["general_manager_name", "مدير عام المديرية"],
-  ["department_head_name", "رئيس قسم المشاركة المجتمعية بالمديرية"],
-] as const;
+const FIELDS = OFFICIAL_FIELDS;
 
 function DirSettings() {
   const qc = useQueryClient();

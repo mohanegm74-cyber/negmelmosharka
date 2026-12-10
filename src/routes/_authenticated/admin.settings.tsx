@@ -68,7 +68,6 @@ const DISTRICT_FIELDS = [
   ...OFFICIAL_FIELDS,
   ["manager_name", "مدير عام الإدارة"],
   ["head_name", "رئيس قسم المشاركة المجتمعية"],
-  ["followup_manager_name", "مدير إدارة المتابعة"],
 ] as const;
 
 function DistrictInfo() {

@@ -29,6 +29,44 @@ export const ensureDirectorate = createServerFn({ method: "POST" }).handler(asyn
   return { created: true };
 });
 
+async function insertDistrict(sb: any, d: { name: string; username: string; manager_name: string; head_name: string }) {
+  const password = generatePassword();
+  const { data: u, error } = await sb.auth.admin.createUser({
+    email: usernameToEmail(d.username), password, email_confirm: true,
+    user_metadata: { display_name: d.name, username: d.username },
+  });
+  if (error || !u.user) throw new Error(authErrorAr(error?.message ?? "تعذر إنشاء الحساب"));
+  const { data: ins, error: e2 } = await sb.from("districts").insert({ name: d.name, username: d.username, user_id: u.user.id, manager_name: d.manager_name, head_name: d.head_name }).select("id").single();
+  if (e2 || !ins) { await sb.auth.admin.deleteUser(u.user.id); throw new Error(e2?.message ?? "تعذر حفظ الإدارة"); }
+  await sb.from("district_credentials").insert({ district_id: ins.id, password });
+  await sb.from("user_roles").insert({ user_id: u.user.id, role: "admin" });
+  return { name: d.name, username: d.username, password };
+}
+
+/** Adds many districts at once (one name per line) with generated usernames and passwords. */
+export const createDistrictsBulk = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { names: string[] }) => {
+    const names = [...new Set((d?.names ?? []).map((n) => String(n).trim()).filter(Boolean))].slice(0, 200);
+    if (!names.length) throw new Error("اكتب اسم إدارة واحدة على الأقل");
+    return { names };
+  })
+  .handler(async ({ data, context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    const created: { name: string; username: string; password: string }[] = [];
+    const failed: { name: string; error: string }[] = [];
+    for (const name of data.names) {
+      let done = false;
+      for (let attempt = 0; attempt < 3 && !done; attempt++) {
+        const username = "dist" + String(100000 + Math.floor(Math.random() * 900000));
+        try { created.push(await insertDistrict(sb, { name, username, manager_name: "", head_name: "" })); done = true; }
+        catch (e) { if (attempt === 2) failed.push({ name, error: (e as Error).message }); }
+      }
+    }
+    return { created, failed };
+  });
+
 export const createDistrict = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { name: string; username: string; manager_name?: string; head_name?: string }) => {

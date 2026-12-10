@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Building2, KeyRound, Download, Power, UserCog } from "lucide-react";
-import { createDistrict, fillMissingDistrictPasswords, setDistrictActive, setDistrictPassword, setDistrictUsername } from "@/lib/directorate.functions";
+import { createDistrict, createDistrictsBulk, fillMissingDistrictPasswords, setDistrictActive, setDistrictPassword, setDistrictUsername } from "@/lib/directorate.functions";
 import { districtCredsQuery, districtsQuery } from "@/lib/hierarchy";
 import { supabase } from "@/lib/sb";
 import { exportExcel } from "@/lib/excel";
@@ -27,6 +27,20 @@ function Districts() {
   const setUser = useServerFn(setDistrictUsername);
   const setActive = useServerFn(setDistrictActive);
   const fill = useServerFn(fillMissingDistrictPasswords);
+  const bulk = useServerFn(createDistrictsBulk);
+  const [bulkText, setBulkText] = useState("");
+  const [bulkResult, setBulkResult] = useState<{ name: string; username: string; password: string }[]>([]);
+  async function addBulk() {
+    setBusy(true);
+    try {
+      const r = await bulk({ data: { names: bulkText.split(/\r?\n/) } });
+      setBulkResult(r.created);
+      setBulkText("");
+      toast.success(`تمت إضافة ${r.created.length} إدارة`);
+      if (r.failed.length) toast.error(`تعذر إضافة: ${r.failed.map((f) => f.name).join("، ")}`);
+      refresh();
+    } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
+  }
   const [f, setF] = useState({ name: "", username: "", manager_name: "", head_name: "" });
   const [busy, setBusy] = useState(false);
   const refresh = () => { qc.invalidateQueries({ queryKey: ["districts"] }); qc.invalidateQueries({ queryKey: ["district_credentials"] }); };
@@ -78,6 +92,20 @@ function Districts() {
         <div className="space-y-1"><Label>رئيس قسم المشاركة</Label><Input value={f.head_name} onChange={(e) => setF({ ...f, head_name: e.target.value })} /></div>
         <div className="flex items-end"><Button type="submit" className="w-full" disabled={busy}>إضافة وتوليد كلمة المرور</Button></div>
       </form>
+
+      <div className="space-y-3 rounded-xl border bg-card p-5">
+        <h3 className="flex items-center gap-2 font-bold"><Building2 className="h-5 w-5 text-primary" /> إضافة إدارات دفعة واحدة</h3>
+        <p className="text-sm text-muted-foreground">اكتب أو الصق اسم كل إدارة في سطر (يمكن النسخ من عمود في Excel)، وسيتم توليد اسم المستخدم وكلمة المرور تلقائيًا.</p>
+        <textarea className="min-h-36 w-full rounded-md border bg-background p-2 text-sm" value={bulkText} onChange={(e) => setBulkText(e.target.value)} placeholder={"إدارة الزقازيق التعليمية\nإدارة بلبيس التعليمية"} />
+        <Button onClick={addBulk} disabled={busy || !bulkText.trim()}>إضافة الكل وتوليد الحسابات</Button>
+        {bulkResult.length > 0 && (
+          <div className="space-y-2">
+            <table className="w-full text-sm"><thead className="bg-muted"><tr>{["الإدارة", "اسم المستخدم", "كلمة المرور"].map((h) => <th key={h} className="p-2 text-right">{h}</th>)}</tr></thead>
+              <tbody>{bulkResult.map((r) => <tr key={r.username} className="border-t"><td className="p-2">{r.name}</td><td className="p-2 font-mono" dir="ltr">{r.username}</td><td className="p-2 font-mono" dir="ltr">{r.password}</td></tr>)}</tbody></table>
+            <Button variant="secondary" size="sm" onClick={() => exportExcel(bulkResult.map((r) => ({ "الإدارة": r.name, "اسم المستخدم": r.username, "كلمة المرور": r.password })), "الإدارات المضافة")}><Download className="h-4 w-4" /> تصدير Excel</Button>
+          </div>
+        )}
+      </div>
 
       <div className="flex justify-end">
         <Button variant="secondary" onClick={() => exportExcel(districts.map((d) => ({ "الإدارة": d.name, "اسم المستخدم": d.username, "كلمة المرور": creds[d.id] ?? "", "مدير الإدارة": d.manager_name, "رئيس القسم": d.head_name, "الحالة": d.active ? "مفعّل" : "موقوف" })), "حسابات الإدارات")}><Download className="h-4 w-4" /> تصدير الحسابات Excel</Button>

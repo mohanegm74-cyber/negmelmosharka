@@ -6,6 +6,7 @@ import { LogOut, Menu, X } from "lucide-react";
 import { supabase } from "@/lib/sb";
 import { Footer } from "./Footer";
 import { Button } from "@/components/ui/button";
+import logo from "@/assets/mohammed-negm-logo.png.asset.json";
 
 export type NavItem = { to: string; label: string; icon: LucideIcon; exact?: boolean };
 
@@ -21,9 +22,12 @@ export function AppShell({ nav, title, subtitle, org = "إدارة أبو حما
   }
   const sidebar = (
     <div className="flex h-full flex-col">
-      <div className="border-b border-sidebar-border px-5 py-5">
+      <div className="flex items-center gap-3 border-b border-sidebar-border px-5 py-5">
+        <img src={logo.url} alt="الشعار" width={48} height={48} className="designer-logo-pulse h-12 w-12 shrink-0 rounded-lg object-contain" />
+        <div className="min-w-0">
         <p className="text-xs text-sidebar-foreground/70">{org}</p>
         <p className="font-display text-lg font-bold text-sidebar-primary">المشاركة المجتمعية</p>
+        </div>
       </div>
       <nav className="flex-1 space-y-1 p-3">
         {nav.map((n) => (
@@ -60,6 +64,7 @@ export function AppShell({ nav, title, subtitle, org = "إدارة أبو حما
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={() => setOpen(!open)} aria-label="القائمة">
             {open ? <X /> : <Menu />}
           </Button>
+          <img src={logo.url} alt="الشعار" width={40} height={40} className="designer-logo-wave h-10 w-10 shrink-0 rounded-lg object-contain" />
           <div className="min-w-0">
             <h1 className="truncate text-lg font-bold">{title}</h1>
             {subtitle && <p className="truncate text-xs text-muted-foreground">{subtitle}</p>}
