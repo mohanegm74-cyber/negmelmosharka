@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { supabase } from "@/lib/sb";
 import { useMemo, useState } from "react";
 import { Download, Printer, Search } from "lucide-react";
-import { TOTAL_LABELS, districtReportsQuery, districtsQuery, latestByDistrict, schoolRowsForExport } from "@/lib/hierarchy";
+import { MEMBER_FIELDS, TOTAL_LABELS, districtReportsQuery, districtsQuery, latestByDistrict, schoolRowsForExport } from "@/lib/hierarchy";
 import { fmtDate } from "@/lib/queries";
 import { exportExcel } from "@/lib/excel";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ function DirReports() {
   const { data: reports } = useSuspenseQuery(districtReportsQuery);
   const [reportId, setReportId] = useState("");
   const [q, setQ] = useState("");
+  const [view, setView] = useState<"stats" | "members" | "plans">("stats");
 
   const list = reports.filter((r) => !district || r.district_id === district);
   const latest = latestByDistrict(reports);
@@ -31,6 +33,11 @@ function DirReports() {
     const r = latest[d.id];
     return { "الإدارة": d.name, "تاريخ آخر تقرير": r ? fmtDate(r.created_at) : "لم ترسل", ...Object.fromEntries(TOTAL_LABELS.map(([k, l]) => [l, r?.payload.totals[k] ?? "—"])) };
   }), [districts, latest]);
+
+  const scoped = districts.filter((d) => !district || d.id === district).map((d) => ({ d, r: selected && selected.district_id === d.id ? selected : latest[d.id] }));
+  const memberRows = scoped.flatMap(({ d, r }) => (r?.payload.members ?? []).map((m) => ({ "الإدارة": d.name, ...Object.fromEntries(MEMBER_FIELDS.map(([k, l]) => [l, m[k] ?? ""])) })))
+    .filter((r) => !q || Object.values(r).some((v) => String(v).includes(q)));
+  const plans = scoped.map(({ d, r }) => ({ id: d.id, name: d.name, path: r?.payload.plan_path ?? "" }));
 
   const schoolRows = selected ? schoolRowsForExport(selected.payload).filter((r) => !q || String(r["المدرسة"]).includes(q) || String(r["الكود"]).includes(q)) : [];
   const title = selected ? `تقرير ${selected.districts?.name ?? ""} – ${selected.title || fmtDate(selected.created_at)}` : "تقرير مجمّع لجميع الإدارات";
@@ -48,9 +55,14 @@ function DirReports() {
             {list.map((r) => <option key={r.id} value={r.id}>{(r.title || "تقرير") + " – " + fmtDate(r.created_at, true)}</option>)}
           </select>
         )}
-        {selected && <div className="relative"><Search className="absolute right-2 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="h-9 w-56 pr-8" placeholder="بحث باسم المدرسة أو الكود" value={q} onChange={(e) => setQ(e.target.value)} /></div>}
+        <div className="flex gap-1 rounded-md border p-1" role="tablist">
+          {([["stats", "الإحصائيات والمدارس"], ["members", "أعضاء الأقسام"], ["plans", "خطط الإدارات"]] as const).map(([k, l]) => (
+            <Button key={k} size="sm" role="tab" aria-selected={view === k} variant={view === k ? "default" : "ghost"} onClick={() => setView(k)}>{l}</Button>
+          ))}
+        </div>
+        {(selected || view === "members") && <div className="relative"><Search className="absolute right-2 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="h-9 w-56 pr-8" placeholder="بحث باسم المدرسة أو الكود" value={q} onChange={(e) => setQ(e.target.value)} /></div>}
         <div className="flex-1" />
-        <Button variant="secondary" onClick={() => exportExcel(selected ? schoolRows : summary, title)}><Download className="h-4 w-4" /> تصدير Excel</Button>
+        <Button variant="secondary" onClick={() => exportExcel(view === "members" ? memberRows : selected ? schoolRows : summary, view === "members" ? "أعضاء أقسام الإدارات" : title)}><Download className="h-4 w-4" /> تصدير Excel</Button>
         <Button variant="outline" onClick={() => window.print()}><Printer className="h-4 w-4" /> طباعة / حفظ PDF</Button>
       </div>
 
@@ -60,7 +72,7 @@ function DirReports() {
           <h2 className="text-xl font-bold">{title}</h2>
           <p className="text-xs text-muted-foreground">تاريخ الطباعة: {fmtDate(new Date().toISOString())}</p>
         </div>
-        {selected ? (
+        {view === "members" ? <Table rows={memberRows} /> : view === "plans" ? <Plans plans={plans} /> : selected ? (
           <>
             {selected.notes && <p className="mb-3 rounded-md bg-muted p-3 text-sm">ملاحظات الإدارة: {selected.notes}</p>}
             <div className="mb-4 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
@@ -82,6 +94,27 @@ function Table({ rows }: { rows: Record<string, unknown>[] }) {
         <thead><tr>{Object.keys(rows[0]!).map((k) => <th key={k} className="border bg-muted p-2 text-right">{k}</th>)}</tr></thead>
         <tbody>{rows.map((r, i) => <tr key={i}>{Object.values(r).map((v, j) => <td key={j} className="border p-2">{String(v)}</td>)}</tr>)}</tbody>
       </table>
+    </div>
+  );
+}
+
+function Plans({ plans }: { plans: { id: string; name: string; path: string }[] }) {
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      {plans.map((p) => <PlanCard key={p.id} {...p} />)}
+    </div>
+  );
+}
+
+function PlanCard({ name, path }: { name: string; path: string }) {
+  const { data: url } = useQuery({
+    queryKey: ["plan_url", path], enabled: !!path,
+    queryFn: async () => (await supabase.storage.from("district-plans").createSignedUrl(path, 3600)).data?.signedUrl ?? "",
+  });
+  return (
+    <div className="break-inside-avoid rounded-lg border p-3">
+      <p className="mb-2 font-bold">{name}</p>
+      {url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`خطة ${name}`} className="max-h-80 w-full rounded object-contain" /></a> : <p className="text-sm text-muted-foreground">لم تُرسل صورة الخطة</p>}
     </div>
   );
 }

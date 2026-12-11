@@ -13,6 +13,13 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 
+/** Extra staff details shown in school settings; not part of checklist completion. */
+const STAFF_FIELDS = [
+  { key: "principal_phone", label: "هاتف مدير المدرسة" },
+  { key: "deputy_name", label: "اسم وكيل المدرسة" },
+  { key: "deputy_phone", label: "هاتف وكيل المدرسة" },
+];
+
 type School = ReturnType<typeof useSuspenseQuery<any>>["data"];
 
 export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byName: string; mode: "admin" | "school" }) {
@@ -34,6 +41,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
     const t = setTimeout(async () => {
       const patch: Record<string, unknown> = { data: school.data, academic_year: school.academic_year ?? "", progress: stats.completion, updated_by_name: byName };
       for (const f of BASIC_FIELDS) patch[f.key] = school[f.key] ?? "";
+      for (const f of STAFF_FIELDS) patch[f.key] = school[f.key] ?? "";
       const { error } = await supabase.from("schools").update(patch as never).eq("id", schoolId);
       if (error) {
         setStatus("idle");
@@ -122,6 +130,14 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
                   {BASIC_FIELDS.slice(0, 6).map((f) => <Field key={f.key} f={f} value={school[f.key] ?? ""} onChange={(v) => setField(f.key, v)} />)}
                 </div>
               </div>
+              {tab === "settings" && (
+                <div>
+                  <h3 className="mb-3 font-bold">بيانات المدير والوكيل</h3>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    {STAFF_FIELDS.map((f) => <Field key={f.key} f={f} value={school[f.key] ?? ""} onChange={(v) => setField(f.key, v)} />)}
+                  </div>
+                </div>
+              )}
               <div>
                 <h3 className="mb-3 font-bold">بيانات مسؤول المشاركة المجتمعية</h3>
                 <div className="grid gap-4 md:grid-cols-2">

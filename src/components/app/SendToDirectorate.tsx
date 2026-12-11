@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { supabase } from "@/lib/sb";
 import { fmtDate, schoolsQuery, visitsQuery } from "@/lib/queries";
 import { allAchievementsQuery } from "@/lib/achievements";
-import { buildDistrictReport, districtReportsQuery, myDistrictQuery } from "@/lib/hierarchy";
+import { buildDistrictReport, districtReportsQuery, membersQuery, myDistrictQuery } from "@/lib/hierarchy";
 import { useMe } from "@/hooks/use-me";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,7 +28,8 @@ export function SendToDirectorate() {
     let payload;
     try {
       const fresh = await qc.fetchQuery({ ...allAchievementsQuery, staleTime: 0 });
-      payload = buildDistrictReport(district.name, schools, fresh, visits);
+      const members = await qc.fetchQuery({ ...membersQuery, staleTime: 0 });
+      payload = buildDistrictReport(district.name, schools, fresh, visits, { members, plan_path: district.plan_image_path });
     } catch {
       setBusy(false); toast.error("تعذر تحميل الإنجازات، لم يُرسل التقرير. حاول مرة أخرى."); return;
     }
@@ -49,7 +50,7 @@ export function SendToDirectorate() {
       <Input className="h-9 w-56" placeholder="عنوان التقرير (مثال: تقرير شهر ديسمبر)" value={title} onChange={(e) => setTitle(e.target.value)} />
       <Input className="h-9 min-w-56 flex-1" placeholder="ملاحظات الإدارة (اختياري)" value={notes} onChange={(e) => setNotes(e.target.value)} />
       <Button onClick={send} disabled={busy}><Send className="h-4 w-4" /> إرسال للمديرية</Button>
-      <p className="w-full text-xs text-muted-foreground">يتضمن ملخص كل مدرسة (نسب الاستكمال والتقييم والأنشطة والزيارات). {last ? `آخر إرسال: ${fmtDate(last.created_at, true)}` : "لم يُرسل أي تقرير بعد."}</p>
+      <p className="w-full text-xs text-muted-foreground">يتضمن ملخص كل مدرسة (نسب الاستكمال والتقييم والأنشطة والزيارات) وبيانات أعضاء القسم وصورة الخطة. {last ? `آخر إرسال: ${fmtDate(last.created_at, true)}` : "لم يُرسل أي تقرير بعد."}</p>
     </div>
   );
 }

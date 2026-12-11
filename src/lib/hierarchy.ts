@@ -13,13 +13,27 @@ export type ReportTotals = {
   visits: number; achievements: number; funding: number; beneficiaries: number; submitted: number;
 };
 export type ReportAchievement = Achievement & { schools: { name: string }; district_name: string };
-export type ReportPayload = { totals: ReportTotals; schools: ReportSchool[]; district_name: string; generated_at: string; achievement_rows?: ReportAchievement[] };
+export type ReportMember = { name: string; code: string; specialty: string; hire_date: string | null; phone: string; address: string };
+export type ReportPayload = { totals: ReportTotals; schools: ReportSchool[]; district_name: string; generated_at: string; achievement_rows?: ReportAchievement[]; members?: ReportMember[]; plan_path?: string };
+
+export const MEMBER_FIELDS: [keyof ReportMember, string][] = [
+  ["name", "الاسم"], ["code", "الكود"], ["specialty", "التخصص"], ["hire_date", "تاريخ التعيين"], ["phone", "التليفون"], ["address", "العنوان"],
+];
+
+export const membersQuery = queryOptions({
+  queryKey: ["department_members"],
+  queryFn: async () => {
+    const { data, error } = await supabase.from("department_members").select("*").order("created_at");
+    if (error) throw error;
+    return data;
+  },
+});
 
 type SchoolRow = Record<string, unknown> & { id: string; name: string; code: string; stage: string; school_type: string; principal_name: string; officer_name: string; submitted_at: string | null; updated_at: string };
 type AchRow = Achievement;
 
 /** Builds the summary a district sends up to the directorate (school-level summaries only, no raw school files). */
-export function buildDistrictReport(districtName: string, schools: SchoolRow[], achievements: AchRow[], visits: { school_id: string }[]): ReportPayload {
+export function buildDistrictReport(districtName: string, schools: SchoolRow[], achievements: AchRow[], visits: { school_id: string }[], extra: { members?: ReportMember[]; plan_path?: string } = {}): ReportPayload {
   const rows: ReportSchool[] = schools.map((s) => {
     const st = computeStats(s);
     const ach = achievements.filter((a) => a.school_id === s.id);
@@ -58,7 +72,9 @@ export function buildDistrictReport(districtName: string, schools: SchoolRow[], 
       created_at: a.created_at, updated_at: a.updated_at, created_by_name: a.created_by_name,
       schools: { name: school.name }, district_name: districtName }];
   });
-  return { totals, schools: rows, district_name: districtName, generated_at: new Date().toISOString(), achievement_rows };
+  return { totals, schools: rows, district_name: districtName, generated_at: new Date().toISOString(), achievement_rows,
+    members: (extra.members ?? []).map((m) => ({ name: m.name, code: m.code, specialty: m.specialty, hire_date: m.hire_date, phone: m.phone, address: m.address })),
+    plan_path: extra.plan_path ?? "" };
 }
 
 export const TOTAL_LABELS: [keyof ReportTotals, string][] = [

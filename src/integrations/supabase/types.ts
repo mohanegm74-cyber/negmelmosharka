@@ -92,6 +92,51 @@ export type Database = {
           },
         ]
       }
+      department_members: {
+        Row: {
+          address: string
+          code: string
+          created_at: string
+          district_id: string
+          hire_date: string | null
+          id: string
+          name: string
+          phone: string
+          specialty: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          code?: string
+          created_at?: string
+          district_id?: string
+          hire_date?: string | null
+          id?: string
+          name?: string
+          phone?: string
+          specialty?: string
+        }
+        Update: {
+          address?: string
+          code?: string
+          created_at?: string
+          district_id?: string
+          hire_date?: string | null
+          id?: string
+          name?: string
+          phone?: string
+          specialty?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "department_members_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       directorate_announcements: {
         Row: {
           body: string
@@ -253,6 +298,7 @@ export type Database = {
           manager_name: string
           name: string
           phone: string
+          plan_image_path: string
           section_manager_name: string
           undersecretary_name: string
           updated_at: string
@@ -274,6 +320,7 @@ export type Database = {
           manager_name?: string
           name: string
           phone?: string
+          plan_image_path?: string
           section_manager_name?: string
           undersecretary_name?: string
           updated_at?: string
@@ -294,6 +341,7 @@ export type Database = {
           manager_name?: string
           name?: string
           phone?: string
+          plan_image_path?: string
           section_manager_name?: string
           undersecretary_name?: string
           updated_at?: string
@@ -451,6 +499,8 @@ export type Database = {
           code: string
           created_at: string
           data: NonNullable<Json>
+          deputy_name: string
+          deputy_phone: string
           district_id: string | null
           id: string
           name: string
@@ -461,6 +511,7 @@ export type Database = {
           officer_title: string
           phone: string
           principal_name: string
+          principal_phone: string
           progress: number
           school_type: string
           stage: string
@@ -478,6 +529,8 @@ export type Database = {
           code: string
           created_at?: string
           data?: NonNullable<Json>
+          deputy_name?: string
+          deputy_phone?: string
           district_id?: string | null
           id?: string
           name: string
@@ -488,6 +541,7 @@ export type Database = {
           officer_title?: string
           phone?: string
           principal_name?: string
+          principal_phone?: string
           progress?: number
           school_type?: string
           stage?: string
@@ -504,6 +558,8 @@ export type Database = {
           code?: string
           created_at?: string
           data?: NonNullable<Json>
+          deputy_name?: string
+          deputy_phone?: string
           district_id?: string | null
           id?: string
           name?: string
@@ -514,6 +570,7 @@ export type Database = {
           officer_title?: string
           phone?: string
           principal_name?: string
+          principal_phone?: string
           progress?: number
           school_type?: string
           stage?: string

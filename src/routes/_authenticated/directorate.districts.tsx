@@ -3,8 +3,8 @@ import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Building2, KeyRound, Download, Power, UserCog } from "lucide-react";
-import { createDistrict, createDistrictsBulk, fillMissingDistrictPasswords, setDistrictActive, setDistrictPassword, setDistrictUsername } from "@/lib/directorate.functions";
+import { Building2, KeyRound, Download, Power, UserCog, Trash2, Save } from "lucide-react";
+import { createDistrict, createDistrictsBulk, deleteDistricts, fillMissingDistrictPasswords, setDistrictActive, setDistrictPassword, setDistrictUsername } from "@/lib/directorate.functions";
 import { districtCredsQuery, districtsQuery } from "@/lib/hierarchy";
 import { supabase } from "@/lib/sb";
 import { exportExcel } from "@/lib/excel";
@@ -28,6 +28,32 @@ function Districts() {
   const setActive = useServerFn(setDistrictActive);
   const fill = useServerFn(fillMissingDistrictPasswords);
   const bulk = useServerFn(createDistrictsBulk);
+  const del = useServerFn(deleteDistricts);
+  const [edits, setEdits] = useState<Record<string, Record<string, string>>>({});
+  const edit = (id: string, k: string, v: string) => setEdits((e) => ({ ...e, [id]: { ...e[id], [k]: v } }));
+  async function saveAll() {
+    const entries = Object.entries(edits);
+    if (!entries.length) { toast.info("لا توجد تعديلات غير محفوظة"); return; }
+    setBusy(true);
+    let failed = 0;
+    for (const [id, upd] of entries) {
+      const { error } = await supabase.from("districts").update(upd as { name: string }).eq("id", id);
+      if (error) failed++;
+    }
+    setBusy(false); setEdits({});
+    if (failed) toast.error(`تعذر حفظ ${failed} إدارة`); else toast.success("تم حفظ جميع التعديلات");
+    refresh();
+  }
+  async function runDelete(input: { districtId?: string; all?: boolean }, msg: string) {
+    if (!confirm(msg)) return;
+    setBusy(true);
+    try {
+      const r = await del({ data: input });
+      if (r.deleted) toast.success(`تم حذف ${r.deleted} إدارة`);
+      if (r.kept.length) toast.error(`لم تُحذف: ${r.kept.map((k) => `${k.name} (${k.reason})`).join("، ")}`, { duration: 12000 });
+      refresh();
+    } catch (err) { toast.error((err as Error).message); } finally { setBusy(false); }
+  }
   const [bulkText, setBulkText] = useState("");
   const [bulkResult, setBulkResult] = useState<{ name: string; username: string; password: string }[]>([]);
   async function addBulk() {
@@ -107,7 +133,9 @@ function Districts() {
         )}
       </div>
 
-      <div className="flex justify-end">
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button onClick={saveAll} disabled={busy}><Save className="h-4 w-4" /> حفظ الكل</Button>
+        <Button variant="destructive" disabled={busy || !districts.length} onClick={() => runDelete({ all: true }, "حذف جميع حسابات الإدارات؟ الإدارات المرتبطة بمدارس لن تُحذف حفاظًا على البيانات.")}><Trash2 className="h-4 w-4" /> حذف الكل</Button>
         <Button variant="secondary" onClick={() => exportExcel(districts.map((d) => ({ "الإدارة": d.name, "اسم المستخدم": d.username, "كلمة المرور": creds[d.id] ?? "", "مدير الإدارة": d.manager_name, "رئيس القسم": d.head_name, "الحالة": d.active ? "مفعّل" : "موقوف" })), "حسابات الإدارات")}><Download className="h-4 w-4" /> تصدير الحسابات Excel</Button>
       </div>
 
@@ -117,9 +145,9 @@ function Districts() {
           <tbody>
             {districts.map((d) => (
               <tr key={d.id} className="border-t">
-                <td className="p-2"><Input defaultValue={d.name} onBlur={(e) => e.target.value !== d.name && saveField(d.id, "name", e.target.value)} /></td>
-                <td className="p-2"><Input defaultValue={d.manager_name} onBlur={(e) => e.target.value !== d.manager_name && saveField(d.id, "manager_name", e.target.value)} /></td>
-                <td className="p-2"><Input defaultValue={d.head_name} onBlur={(e) => e.target.value !== d.head_name && saveField(d.id, "head_name", e.target.value)} /></td>
+                <td className="p-2"><Input defaultValue={d.name} onChange={(e) => edit(d.id, "name", e.target.value)} onBlur={(e) => { if (e.target.value !== d.name) { saveField(d.id, "name", e.target.value); setEdits(({ [d.id]: _, ...rest }) => rest); } }} /></td>
+                <td className="p-2"><Input defaultValue={d.manager_name} onChange={(e) => edit(d.id, "manager_name", e.target.value)} onBlur={(e) => { if (e.target.value !== d.manager_name) { saveField(d.id, "manager_name", e.target.value); setEdits(({ [d.id]: _, ...rest }) => rest); } }} /></td>
+                <td className="p-2"><Input defaultValue={d.head_name} onChange={(e) => edit(d.id, "head_name", e.target.value)} onBlur={(e) => { if (e.target.value !== d.head_name) { saveField(d.id, "head_name", e.target.value); setEdits(({ [d.id]: _, ...rest }) => rest); } }} /></td>
                 <td className="p-2 font-mono" dir="ltr">{d.username}</td>
                 <td className="p-2 font-mono" dir="ltr">{creds[d.id] ?? "—"}</td>
                 <td className="p-2">{d.active ? <span className="text-success">مفعّل</span> : <span className="text-destructive">موقوف</span>}</td>
@@ -128,6 +156,7 @@ function Districts() {
                     <Button size="sm" variant="ghost" title="تغيير/إعادة تعيين كلمة المرور" onClick={() => resetPw(d.id)}><KeyRound className="h-4 w-4" /></Button>
                     <Button size="sm" variant="ghost" title="تغيير اسم المستخدم" onClick={() => changeUser(d.id, d.username)}><UserCog className="h-4 w-4" /></Button>
                     <Button size="sm" variant="ghost" title={d.active ? "إيقاف" : "تفعيل"} onClick={() => toggle(d.id, !d.active)}><Power className="h-4 w-4" /></Button>
+                    <Button size="sm" variant="ghost" className="text-destructive" title="حذف" aria-label={`حذف ${d.name}`} onClick={() => runDelete({ districtId: d.id }, `حذف حساب ${d.name}؟`)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </td>
               </tr>

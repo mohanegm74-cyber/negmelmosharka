@@ -198,3 +198,33 @@ export const updateDirectorateCredentials = createServerFn({ method: "POST" })
     if (error) throw new Error(authErrorAr(error.message));
     return { ok: true };
   });
+
+async function removeDistrict(sb: any, districtId: string) {
+  const { count } = await sb.from("schools").select("id", { count: "exact", head: true }).eq("district_id", districtId);
+  if ((count ?? 0) > 0) return { ok: false as const, reason: `بها ${count} مدرسة مرتبطة؛ لا يمكن حذفها حفاظًا على بيانات المدارس` };
+  const { data: d } = await sb.from("districts").select("user_id").eq("id", districtId).maybeSingle();
+  if (!d) return { ok: false as const, reason: "غير موجودة" };
+  await sb.from("district_reports").delete().eq("district_id", districtId);
+  await sb.from("announcements").delete().eq("district_id", districtId);
+  await sb.from("district_credentials").delete().eq("district_id", districtId);
+  const { error } = await sb.from("districts").delete().eq("id", districtId);
+  if (error) return { ok: false as const, reason: error.message };
+  if (d.user_id) { await sb.from("user_roles").delete().eq("user_id", d.user_id); await sb.auth.admin.deleteUser(d.user_id); }
+  return { ok: true as const };
+}
+
+/** Deletes one district account, or all of them; districts that still own schools are kept. */
+export const deleteDistricts = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { districtId?: string; all?: boolean }) => ({ districtId: d?.districtId ? String(d.districtId) : undefined, all: !!d?.all }))
+  .handler(async ({ data, context }) => {
+    await assertDirectorate(context);
+    const sb = await admin();
+    let ids: string[] = data.districtId ? [data.districtId] : [];
+    if (data.all) { const { data: rows } = await sb.from("districts").select("id"); ids = (rows ?? []).map((r: { id: string }) => r.id); }
+    const { data: names } = await sb.from("districts").select("id, name").in("id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]);
+    const nameOf = Object.fromEntries((names ?? []).map((r: { id: string; name: string }) => [r.id, r.name]));
+    let deleted = 0; const kept: { name: string; reason: string }[] = [];
+    for (const id of ids) { const r = await removeDistrict(sb, id); if (r.ok) deleted++; else kept.push({ name: nameOf[id] ?? id, reason: r.reason }); }
+    return { deleted, kept };
+  });

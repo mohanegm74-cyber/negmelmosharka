@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { LayoutDashboard, Megaphone, AlertTriangle, MessageSquareText } from "lucide-react";
+import { LayoutDashboard, Megaphone, AlertTriangle, MessageSquareText, FolderOpen } from "lucide-react";
+import { Link } from "@tanstack/react-router";
 import { AppShell } from "@/components/app/AppShell";
 import { SchoolFile } from "@/components/app/SchoolFile";
 import { fetchMe } from "@/hooks/use-me";
@@ -8,6 +9,7 @@ import { announcementsQuery, feedbackQuery, fmtDate, schoolQuery } from "@/lib/q
 import { ANNOUNCEMENT_KINDS } from "@/lib/domain";
 
 export const Route = createFileRoute("/_authenticated/school")({
+  validateSearch: (s: Record<string, unknown>): { view?: "file" } => (s["view"] === "file" ? { view: "file" } : {}),
   beforeLoad: async ({ context }) => {
     const me = await context.queryClient.fetchQuery({ queryKey: ["me", "school"], queryFn: () => fetchMe("school"), staleTime: 60_000 });
     if (me?.role === "admin") throw redirect({ to: "/admin" });
@@ -28,11 +30,17 @@ function SchoolPage() {
   const { data: school } = useSuspenseQuery(schoolQuery(schoolId));
   const { data: ann } = useSuspenseQuery(announcementsQuery);
   const { data: feedback } = useSuspenseQuery(feedbackQuery(schoolId));
+  const { view } = Route.useSearch();
   const byName = school.officer_name ? `${school.officer_name} (المدرسة)` : "مسؤول المدرسة";
 
   return (
     <AppShell nav={[{ to: "/school", label: "ملف المدرسة", icon: LayoutDashboard }]} title={school.name} subtitle="حساب عضو المشاركة المجتمعية">
       <div className="space-y-5">
+        <div className="no-print flex gap-2 rounded-xl border bg-card p-2" role="tablist">
+          <Link to="/school" search={{}} role="tab" aria-selected={view !== "file"} className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${view !== "file" ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}><LayoutDashboard className="h-4 w-4" /> لوحة التحكم</Link>
+          <Link to="/school" search={{ view: "file" }} role="tab" aria-selected={view === "file"} className={`flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold ${view === "file" ? "bg-primary text-primary-foreground" : "hover:bg-muted"}`}><FolderOpen className="h-4 w-4" /> ملف المدرسة والإعدادات</Link>
+        </div>
+        {view === "file" ? <SchoolFile schoolId={schoolId} byName={byName} mode="school" /> : <>
         {school.progress < 100 && (
           <div className="flex items-center gap-3 rounded-xl border border-warning bg-warning/15 p-4 text-sm">
             <AlertTriangle className="h-5 w-5 shrink-0 text-warning-foreground" />
@@ -64,6 +72,7 @@ function SchoolPage() {
           </div>
         </div>
         <SchoolFile schoolId={schoolId} byName={byName} mode="school" />
+        </>}
       </div>
     </AppShell>
   );
