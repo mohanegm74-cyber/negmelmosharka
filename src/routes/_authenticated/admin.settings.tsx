@@ -46,7 +46,6 @@ function Settings() {
   return (
     <div className="max-w-4xl space-y-5">
     <DistrictInfo />
-    <PlanImage />
     <div className="grid gap-5 md:grid-cols-2">
       <form onSubmit={saveUser} className="space-y-3 rounded-xl border bg-card p-5">
         <h3 className="flex items-center gap-2 font-bold"><UserCog className="h-5 w-5 text-primary" /> اسم المستخدم</h3>
@@ -93,33 +92,3 @@ function DistrictInfo() {
   );
 }
 
-function PlanImage() {
-  const qc = useQueryClient();
-  const { data: d } = useQuery(myDistrictQuery);
-  const path = d?.plan_image_path ?? "";
-  const { data: url } = useQuery({
-    queryKey: ["plan_url", path], enabled: !!path,
-    queryFn: async () => (await supabase.storage.from("district-plans").createSignedUrl(path, 3600)).data?.signedUrl ?? "",
-  });
-  const [busy, setBusy] = useState(false);
-  if (!d) return null;
-  async function upload(file: File) {
-    if (!d) return;
-    setBusy(true);
-    const newPath = `${d.id}/plan-${Date.now()}.${file.name.split(".").pop() || "jpg"}`;
-    const { error } = await supabase.storage.from("district-plans").upload(newPath, file, { contentType: file.type });
-    if (!error) {
-      const { error: e2 } = await supabase.from("districts").update({ plan_image_path: newPath }).eq("id", d.id);
-      if (e2) toast.error(e2.message); else { toast.success("تم رفع صورة الخطة، وستُرسل مع التقرير القادم للمديرية"); qc.invalidateQueries({ queryKey: ["my_district"] }); }
-    } else toast.error(error.message);
-    setBusy(false);
-  }
-  return (
-    <div className="space-y-3 rounded-xl border bg-card p-5">
-      <h3 className="font-bold">صورة خطة الإدارة</h3>
-      {url ? <img src={url} alt="صورة خطة الإدارة" className="max-h-96 rounded-lg border object-contain" /> : <p className="text-sm text-muted-foreground">لم تُرفع صورة للخطة بعد.</p>}
-      <Label htmlFor="plan-file">{path ? "استبدال الصورة" : "رفع صورة الخطة"}</Label>
-      <Input id="plan-file" type="file" accept="image/*" disabled={busy} onChange={(e) => { const f = e.target.files?.[0]; if (f) upload(f); e.target.value = ""; }} />
-    </div>
-  );
-}

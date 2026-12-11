@@ -6,6 +6,7 @@ import { Download, Printer, Search } from "lucide-react";
 import { MEMBER_FIELDS, TOTAL_LABELS, districtReportsQuery, districtsQuery, latestByDistrict, schoolRowsForExport } from "@/lib/hierarchy";
 import { fmtDate } from "@/lib/queries";
 import { exportExcel } from "@/lib/excel";
+import { PlanThumb, groupByMonth, monthLabel } from "@/components/app/DistrictPlans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -37,7 +38,7 @@ function DirReports() {
   const scoped = districts.filter((d) => !district || d.id === district).map((d) => ({ d, r: selected && selected.district_id === d.id ? selected : latest[d.id] }));
   const memberRows = scoped.flatMap(({ d, r }) => (r?.payload.members ?? []).map((m) => ({ "الإدارة": d.name, ...Object.fromEntries(MEMBER_FIELDS.map(([k, l]) => [l, m[k] ?? ""])) })))
     .filter((r) => !q || Object.values(r).some((v) => String(v).includes(q)));
-  const plans = scoped.map(({ d, r }) => ({ id: d.id, name: d.name, path: r?.payload.plan_path ?? "" }));
+  const plans = scoped.map(({ d, r }) => ({ id: d.id, name: d.name, path: r?.payload.plan_path ?? "", list: r?.payload.plans ?? (r?.payload.plan_path ? [{ month: "", path: r.payload.plan_path }] : []) }));
 
   const schoolRows = selected ? schoolRowsForExport(selected.payload).filter((r) => !q || String(r["المدرسة"]).includes(q) || String(r["الكود"]).includes(q)) : [];
   const title = selected ? `تقرير ${selected.districts?.name ?? ""} – ${selected.title || fmtDate(selected.created_at)}` : "تقرير مجمّع لجميع الإدارات";
@@ -98,23 +99,27 @@ function Table({ rows }: { rows: Record<string, unknown>[] }) {
   );
 }
 
-function Plans({ plans }: { plans: { id: string; name: string; path: string }[] }) {
+function Plans({ plans }: { plans: { id: string; name: string; list: { month: string; path: string }[] }[] }) {
+  const [month, setMonth] = useState("");
+  const months = [...new Set(plans.flatMap((p) => p.list.map((x) => x.month)))].sort().reverse();
   return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {plans.map((p) => <PlanCard key={p.id} {...p} />)}
-    </div>
-  );
-}
-
-function PlanCard({ name, path }: { name: string; path: string }) {
-  const { data: url } = useQuery({
-    queryKey: ["plan_url", path], enabled: !!path,
-    queryFn: async () => (await supabase.storage.from("district-plans").createSignedUrl(path, 3600)).data?.signedUrl ?? "",
-  });
-  return (
-    <div className="break-inside-avoid rounded-lg border p-3">
-      <p className="mb-2 font-bold">{name}</p>
-      {url ? <a href={url} target="_blank" rel="noreferrer"><img src={url} alt={`خطة ${name}`} className="max-h-80 w-full rounded object-contain" /></a> : <p className="text-sm text-muted-foreground">لم تُرسل صورة الخطة</p>}
+    <div className="space-y-4">
+      <div className="no-print flex items-center gap-2"><span className="text-sm">أرشيف الخطط حسب الشهر:</span>
+        <select aria-label="الشهر" className="h-9 rounded-md border bg-background px-2 text-sm" value={month} onChange={(e) => setMonth(e.target.value)}>
+          <option value="">كل الشهور</option>{months.map((m) => <option key={m} value={m}>{monthLabel(m)}</option>)}
+        </select></div>
+      {plans.map((p) => {
+        const list = p.list.filter((x) => !month || x.month === month);
+        return (
+          <div key={p.id} className="break-inside-avoid rounded-lg border p-3">
+            <p className="mb-2 font-bold">{p.name}</p>
+            {list.length === 0 ? <p className="text-sm text-muted-foreground">لم تُرسل صور للخطة</p> : groupByMonth(list).map(([m, rows]) => (
+              <div key={m} className="mb-3"><p className="mb-1 text-sm font-semibold">{monthLabel(m)}</p>
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-4">{rows.map((x) => <PlanThumb key={x.path} path={x.path} alt={`خطة ${p.name}`} />)}</div></div>
+            ))}
+          </div>
+        );
+      })}
     </div>
   );
 }

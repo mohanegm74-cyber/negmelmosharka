@@ -1,0 +1,1 @@
+CREATE INDEX district_plans_district_month_idx ON public.district_plans (district_id, month desc);

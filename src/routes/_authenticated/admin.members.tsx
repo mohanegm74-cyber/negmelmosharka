@@ -6,6 +6,7 @@ import { Download, Plus, Printer, Search, Trash2, Users } from "lucide-react";
 import { supabase } from "@/lib/sb";
 import { MEMBER_FIELDS, membersQuery } from "@/lib/hierarchy";
 import { exportExcel } from "@/lib/excel";
+import { DistrictPlans } from "@/components/app/DistrictPlans";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -75,6 +76,7 @@ function Members() {
           </tbody>
         </table>
       </div>
+      <DistrictPlans />
       <p className="text-xs text-muted-foreground">تُرسل هذه البيانات تلقائيًا مع التقرير عند الضغط على «إرسال للمديرية».</p>
     </div>
   );

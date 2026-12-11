@@ -22,11 +22,14 @@ const STAFF_FIELDS = [
 
 type School = ReturnType<typeof useSuspenseQuery<any>>["data"];
 
-export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byName: string; mode: "admin" | "school" }) {
+export const SCHOOL_TABS = [{ key: "basic", title: "البيانات الأساسية" }, ...TABS.map((t) => ({ key: t.key, title: t.title })), { key: "achievements", title: "إنجازات المشاركة" }, { key: "settings", title: "إعدادات المدرسة" }, { key: "eval", title: "نسبة الإنجاز والتقييم" }];
+
+export function SchoolFile({ schoolId, byName, mode, tab: forcedTab }: { schoolId: string; byName: string; mode: "admin" | "school"; tab?: string }) {
   const qc = useQueryClient();
   const { data: server } = useSuspenseQuery(schoolQuery(schoolId));
   const [school, setSchool] = useState<School>(server);
-  const [tab, setTab] = useState("basic");
+  const [ownTab, setTab] = useState("basic");
+  const tab = forcedTab ?? ownTab;
   const [status, setStatus] = useState<"idle" | "saving" | "saved">("idle");
   const dirty = useRef(false);
   const stats = useMemo(() => computeStats(school), [school]);
@@ -80,7 +83,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
     qc.invalidateQueries({ queryKey: schoolQuery(schoolId).queryKey });
   }
 
-  const tabs = [{ key: "basic", title: "البيانات الأساسية" }, ...TABS, { key: "achievements", title: "إنجازات المشاركة" }, { key: "settings", title: "إعدادات المدرسة" }, { key: "eval", title: "نسبة الإنجاز والتقييم" }];
+  const tabs = SCHOOL_TABS;
 
   return (
     <div className="space-y-4">
@@ -101,8 +104,8 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
         </div>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
-        <nav className="no-print flex gap-1 overflow-x-auto rounded-xl border bg-card p-2 lg:flex-col">
+      <div className={forcedTab ? "" : "grid gap-4 lg:grid-cols-[240px_1fr]"}>
+        {!forcedTab && <nav className="no-print flex gap-1 overflow-x-auto rounded-xl border bg-card p-2 lg:flex-col">
           {tabs.map((t, i) => {
             const st = stats.perTab[t.key];
             return (
@@ -118,7 +121,7 @@ export function SchoolFile({ schoolId, byName, mode }: { schoolId: string; byNam
               </Button>
             );
           })}
-        </nav>
+        </nav>}
 
         <section className="rounded-xl border bg-card p-4 md:p-6">
           {(tab === "basic" || tab === "settings") && (

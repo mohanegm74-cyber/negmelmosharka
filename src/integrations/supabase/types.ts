@@ -244,6 +244,42 @@ export type Database = {
           },
         ]
       }
+      district_plans: {
+        Row: {
+          created_at: string
+          district_id: string
+          id: string
+          month: string
+          path: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          district_id?: string
+          id?: string
+          month: string
+          path: string
+          title?: string
+        }
+        Update: {
+          created_at?: string
+          district_id?: string
+          id?: string
+          month?: string
+          path?: string
+          title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "district_plans_district_id_fkey"
+            columns: ["district_id"]
+            isOneToOne: false
+            referencedRelation: "districts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       district_reports: {
         Row: {
           created_at: string

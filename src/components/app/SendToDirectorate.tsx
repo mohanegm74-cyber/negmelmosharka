@@ -29,7 +29,9 @@ export function SendToDirectorate() {
     try {
       const fresh = await qc.fetchQuery({ ...allAchievementsQuery, staleTime: 0 });
       const members = await qc.fetchQuery({ ...membersQuery, staleTime: 0 });
-      payload = buildDistrictReport(district.name, schools, fresh, visits, { members, plan_path: district.plan_image_path });
+      const { data: plans, error: pe } = await supabase.from("district_plans").select("month, path");
+      if (pe) throw pe;
+      payload = buildDistrictReport(district.name, schools, fresh, visits, { members, plan_path: district.plan_image_path, plans: plans ?? [] });
     } catch {
       setBusy(false); toast.error("تعذر تحميل الإنجازات، لم يُرسل التقرير. حاول مرة أخرى."); return;
     }
