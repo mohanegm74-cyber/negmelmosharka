@@ -111,7 +111,7 @@ function LoginPage() {
     <div className="flex min-h-screen flex-col bg-hero text-primary-foreground">
       <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center px-4 py-10">
         <img src={logo.url} alt="شعار محمد نجم" width={112} height={112} className="designer-logo-pulse h-28 w-28 rounded-2xl object-contain shadow-soft" />
-        <p className="mt-4 text-center text-sm font-semibold text-gold">مديرية التربية والتعليم بالشرقية • إدارة أبو حماد التعليمية</p>
+        <p className="mt-4 text-center text-sm font-semibold text-gold">مديرية التربية والتعليم بالشرقية </p>
         <h1 className="mt-2 text-center text-3xl font-extrabold leading-tight md:text-4xl">منظومة المشاركة المجتمعية بالمدارس</h1>
         <div className="mt-8 w-full rounded-2xl border bg-card p-5 text-card-foreground shadow-soft">
           <div role="tablist" className="mb-5 grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
@@ -125,12 +125,12 @@ function LoginPage() {
       </main>
       <footer className="border-t border-primary-foreground/15 px-4 py-6 text-center text-sm text-primary-foreground/80">
         <p className="designer-credit font-display text-base font-bold text-primary-foreground">تصميم وبرمجة الأستاذ محمد نجم</p>
-        <p className="mt-1">مصمم التطبيق الأستاذ / محمد نجم — إدارة أبوحماد التعليمية</p>
+        <p className="mt-1">مصمم التطبيق الأستاذ / محمد نجم — ت/01015174084-  إدارة أبوحماد التعليمية</p>
         <div className="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-1">
           <p>مدير عام القسم: <span className="font-semibold text-gold">الدكتورة / أمل القيشاوي</span></p>
           <p>وكيل المديرية: <span className="font-semibold text-gold">الأستاذ / محمد الزهيري</span></p>
         </div>
-        <p className="mt-3 border-t border-primary-foreground/10 pt-3 text-xs">جميع الحقوق محفوظة © {new Date().getFullYear()} — وكيل أول وزارة التربية والتعليم الأستاذ / محمد رمضان</p>
+        <p className="mt-3 border-t border-primary-foreground/10 pt-3 text-xs">جميع الحقوق محفوظة © {new Date().getFullYear()} — وكيل أول وزارة التربية والتعليم الأستاذ / محمد رمضان غريب </p>
       </footer>
     </div>
   );
